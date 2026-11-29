@@ -1,168 +1,2327 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#172a25">
-  <title>Bloco de anotações · CLUE</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --ink: #182820;
-      --muted: #68756e;
-      --paper: #fbfaf5;
-      --canvas: #f1f2ec;
-      --surface: #fff;
-      --line: #e5e5da;
-      --green: #23483a;
-      --accent: #be633e;
-      --field: #fbfaf5;
-      --button-bg: #e7e9e2;
-      --button-ink: #39453e;
-      --shadow: 0 12px 35px #14231b12;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --ink: #edf2ed;
-      --muted: #a4b2a9;
-      --paper: #1a2721;
-      --canvas: #101813;
-      --surface: #18231d;
-      --line: #34443a;
-      --green: #6d9b7b;
-      --accent: #e18c65;
-      --field: #121c16;
-      --button-bg: #2b3930;
-      --button-ink: #e6eee7;
-      --shadow: 0 12px 35px #00000030;
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; color: var(--ink); background: var(--canvas); }
-    button, input { font: inherit; }
-    .shell { width: min(100%, 860px); margin: auto; padding: 12px 16px 24px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 4px 12px; }
-    h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(2rem, 8vw, 3rem); font-weight: 600; letter-spacing: -.045em; }
-    .theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 11px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: var(--surface); cursor: pointer; font-size: .8rem; font-weight: 650; }
-    .theme-toggle:focus-visible, .reset:focus-visible { outline: 3px solid #8aaa91; outline-offset: 2px; }
-    .section { overflow: hidden; margin-top: 10px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
-    .section-head { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 40px); align-items: baseline; gap: 2px; padding: 9px 8px 7px 12px; border-bottom: 1px solid var(--line); }
-    .section-head h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.1rem; font-weight: 600; }
-    .section-head span { justify-self: center; color: var(--muted); font-size: .67rem; font-weight: 650; }
-    .item { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 40px); align-items: center; gap: 2px; min-height: 40px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); }
-    .item:last-child { border-bottom: 0; }
-    .item-name { padding-right: 6px; font-size: .87rem; }
-    .mark { position: relative; display: grid; place-items: center; width: 38px; height: 38px; justify-self: center; border: 1px solid transparent; border-radius: 10px; background: transparent; color: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-    .mark::before { content: ""; width: 20px; height: 20px; border: 1.5px solid #bdc6bd; border-radius: 6px; background: var(--surface); transition: background .12s, border-color .12s; }
-    .mark[aria-pressed="true"]::before { border-color: var(--green); background: var(--green); }
-    .mark[aria-pressed="true"]::after { content: ""; position: absolute; width: 6px; height: 11px; margin-top: -3px; border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-    .mark:focus-visible { outline: 3px solid #a8c5ad; outline-offset: -2px; }
-    .actions { display: flex; justify-content: flex-end; padding-top: 9px; }
-    .reset { border: 0; padding: 8px 12px; border-radius: 10px; background: var(--button-bg); color: var(--button-ink); cursor: pointer; font-size: .8rem; font-weight: 650; }
-    .reset:active { filter: brightness(.92); }
-    footer { padding: 10px 4px 0; color: var(--muted); font-size: .72rem; text-align: center; }
-    @media (min-width: 600px) {
-      .shell { padding: 24px 24px 40px; }
-      .item { grid-template-columns: minmax(0, 1fr) repeat(4, 50px); min-height: 44px; padding-left: 16px; padding-right: 12px; }
-      .section-head { grid-template-columns: minmax(0, 1fr) repeat(4, 50px); padding-left: 16px; padding-right: 12px; }
-      .mark { width: 42px; height: 42px; }
-    }
-    @media (max-width: 370px) {
-      .shell { padding-right: 10px; padding-left: 10px; }
-      .item { grid-template-columns: minmax(0, 1fr) repeat(4, 38px); gap: 1px; padding-left: 10px; padding-right: 5px; }
-      .section-head { grid-template-columns: minmax(0, 1fr) repeat(4, 38px); gap: 1px; padding-left: 10px; padding-right: 5px; }
-      .mark { width: 36px; height: 38px; }
-      .item-name { font-size: .83rem; }
-    }
-    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-  </style>
-</head>
-<body>
-  <main class="shell">
-    <header>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false"><span aria-hidden="true">☾</span><span>Modo escuro</span></button>
-    </header>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-    <div id="sections"></div>
-    <div class="actions"><button class="reset" id="reset" type="button">Limpar marcações</button></div>
-    <footer>Suas anotações ficam salvas somente neste aparelho.</footer>
-  </main>
-  <script>
-    const groups = [
-      { title: "Quem?", items: ["Green", "Mostarda", "Pavão", "Ameixa", "Escarlate", "White"] },
-      { title: "Qual arma?", items: ["Castiçal", "Faca", "Cano", "Revólver", "Corda", "Chave Inglesa"] },
-      { title: "Onde?", items: ["Salão de Festas", "Salão de Jogos", "Sala de Música", "Sala de Jantar", "Hall", "Cozinha", "Biblioteca", "Sala", "Escritório"] }
-    ];
-    const storageKey = "clue-notes-v1";
-    let state;
-    try { state = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch { state = {}; }
-    state.marks = state.marks && typeof state.marks === "object" ? state.marks : {};
-    const themeToggle = document.querySelector("#theme-toggle");
-    function applyTheme(dark) {
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-      themeToggle.setAttribute("aria-pressed", String(dark));
-      themeToggle.innerHTML = `<span aria-hidden="true">${dark ? "☀" : "☾"}</span><span>${dark ? "Modo claro" : "Modo escuro"}</span>`;
-      document.querySelector('meta[name="theme-color"]').content = dark ? "#101813" : "#f1f2ec";
-    }
-    applyTheme(Boolean(state.dark));
-    themeToggle.addEventListener("click", () => {
-      state.dark = !state.dark;
-      applyTheme(state.dark);
-      save();
-    });
-    const sectionsBox = document.querySelector("#sections");
+    <title>Não Pode!</title>
 
-    function save() {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-    }
-    groups.forEach((group, groupIndex) => {
-      const section = document.createElement("section");
-      section.className = "section";
-      section.setAttribute("aria-labelledby", `group-${groupIndex}`);
-      const heading = document.createElement("div");
-      heading.className = "section-head";
-      heading.innerHTML = `<h2 id="group-${groupIndex}">${group.title}</h2>`;
-      for (let player = 0; player < 4; player++) {
-        const column = document.createElement("span");
-        column.textContent = `J${player + 1}`;
-        column.title = `Jogador ${player + 1}`;
-        column.setAttribute("aria-label", `Jogador ${player + 1}`);
-        heading.append(column);
-      }
-      section.append(heading);
-      group.items.forEach((label, itemIndex) => {
-        const id = `${groupIndex}-${itemIndex}`;
-        const row = document.createElement("div");
-        row.className = "item";
-        const name = document.createElement("div");
-        name.className = "item-name";
-        name.textContent = label;
-        row.append(name);
-        for (let player = 0; player < 4; player++) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "mark";
-          button.dataset.player = player;
-          button.setAttribute("aria-label", `${label}, Jogador ${player + 1}`);
-          button.setAttribute("aria-pressed", String(Boolean(state.marks[id]?.[player])));
-          button.addEventListener("click", () => {
-            state.marks[id] ||= {};
-            state.marks[id][player] = !state.marks[id][player];
-            button.setAttribute("aria-pressed", String(state.marks[id][player]));
-            save();
-          });
-          row.append(button);
+    <style>
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
         }
-        section.append(row);
-      });
-      sectionsBox.append(section);
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #111827;
+            color: white;
+            min-height: 100vh;
+        }
+
+        button {
+            font-family: inherit;
+            border: none;
+            cursor: pointer;
+        }
+
+        .screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .screen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* =========================
+           TELA INICIAL
+        ========================= */
+
+        #home {
+            position: relative;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .help-button {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border: 1px solid rgba(156,163,175,.35);
+            border-radius: 50%;
+            background: transparent;
+            color: #9ca3af;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .help-button:hover,
+        .help-button:focus-visible {
+            color: white;
+            border-color: #9ca3af;
+        }
+
+        .rules-dialog {
+            width: min(92vw, 520px);
+            max-height: 85vh;
+            overflow: auto;
+            border: 1px solid #374151;
+            border-radius: 18px;
+            padding: 22px;
+            background: #111827;
+            color: white;
+        }
+
+        .rules-dialog::backdrop {
+            background: rgba(0,0,0,.72);
+        }
+
+        .rules-dialog h2 {
+            margin-top: 0;
+        }
+
+        .rules-dialog li {
+            margin: 12px 0;
+            color: #d1d5db;
+            line-height: 1.45;
+        }
+
+        .rules-close {
+            width: 100%;
+            padding: 13px;
+            border-radius: 11px;
+            background: #1f2937;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .brand-logo {
+            display: block;
+            object-fit: contain;
+        }
+
+        .brand-logo-home {
+            width: min(82vw, 340px);
+            max-height: 32vh;
+            margin-bottom: 10px;
+        }
+
+        .config-heading {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-logo-compact {
+            width: 48px;
+            height: 42px;
+        }
+
+        .brand-logo-game {
+            width: 58px;
+            height: 42px;
+            flex: 0 0 auto;
+        }
+
+        .brand-logo-result {
+            width: min(45vw, 170px);
+            max-height: 20vh;
+            margin: 0 auto 8px;
+        }
+
+        .game-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .subtitle {
+            color: #9ca3af;
+            margin-bottom: 40px;
+        }
+
+        .main-button {
+            width: 100%;
+            max-width: 350px;
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 20px;
+            font-weight: bold;
+            background: #ef4444;
+            color: white;
+            margin-top: 10px;
+        }
+
+        .main-button:active {
+            transform: scale(.97);
+        }
+
+        .secondary-button {
+            width: 100%;
+            max-width: 350px;
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #374151;
+            border-radius: 14px;
+            background: #1f2937;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .room-code {
+            margin: 12px 0 20px;
+            padding: 18px;
+            border: 2px dashed #38bdf8;
+            border-radius: 14px;
+            color: #7dd3fc;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 6px;
+            text-align: center;
+            user-select: all;
+        }
+
+        .room-info {
+            color: #9ca3af;
+            text-align: center;
+            margin: 8px 0 16px;
+        }
+
+        .room-players {
+            display: grid;
+            gap: 8px;
+            width: 100%;
+            margin: 10px 0 18px;
+        }
+
+        .room-player {
+            padding: 12px 14px;
+            border-radius: 10px;
+            background: #1f2937;
+        }
+
+        .room-error {
+            min-height: 22px;
+            margin-top: 8px;
+            color: #fca5a5;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .room-code-input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            background: #1f2937;
+            color: white;
+            font: inherit;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .room-only {
+            display: none;
+        }
+
+        body.room-setup .room-only {
+            display: block;
+        }
+
+        /* =========================
+           CONFIGURAÇÃO
+        ========================= */
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            margin: 0;
+        }
+
+        .back-button {
+            background: transparent;
+            color: white;
+            font-size: 28px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            display: block;
+            font-size: 15px;
+            color: #9ca3af;
+            margin-bottom: 12px;
+            font-weight: bold;
+        }
+
+        /* TIMES */
+
+        .team-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1f2937;
+            border-radius: 14px;
+            padding: 10px 15px;
+        }
+
+        .team-control button {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: #374151;
+            color: white;
+            font-size: 25px;
+        }
+
+        .team-number {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .team-names {
+            display: grid;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .team-name-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            background: #1f2937;
+            color: white;
+            font: inherit;
+        }
+
+        .team-name-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .team-color-preview {
+            width: 22px;
+            height: 22px;
+            flex: 0 0 22px;
+            border: 2px solid rgba(255,255,255,.8);
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+        }
+
+        .team-name-input::placeholder {
+            color: #9ca3af;
+        }
+
+        .max-score-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            background: #1f2937;
+            color: white;
+            font: inherit;
+        }
+
+        /* TEMPO */
+
+        .times {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .time-option {
+            background: #1f2937;
+            color: white;
+            padding: 15px 5px;
+            border-radius: 12px;
+            font-weight: bold;
+            border: 2px solid transparent;
+        }
+
+        .time-option.selected {
+            border-color: #ef4444;
+        }
+
+        .custom-duration {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 135px;
+            gap: 10px;
+        }
+
+        .custom-duration input,
+        .custom-duration select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #374151;
+            border-radius: 10px;
+            background: #1f2937;
+            color: white;
+            font: inherit;
+        }
+
+        .intermission-content {
+            margin: auto 0;
+            text-align: center;
+        }
+
+        .intermission-team {
+            display: inline-block;
+            margin: 14px 0;
+            padding: 12px 18px;
+            border: 2px solid var(--team-color, #38bdf8);
+            border-radius: 14px;
+            background: #1f2937;
+            color: var(--team-color, #38bdf8);
+            font-size: 28px;
+            font-weight: 900;
+        }
+
+        .intermission-note {
+            color: #9ca3af;
+            margin: 8px 0 22px;
+        }
+
+        /* =========================
+           JOGO
+        ========================= */
+
+        #game {
+            padding: 15px;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .turn-team {
+            max-width: 100%;
+            padding: 10px 14px;
+            border: 2px solid var(--team-color, #38bdf8);
+            border-radius: 14px;
+            background: #1f2937;
+            color: var(--team-color, #38bdf8);
+            font-size: clamp(20px, 5vw, 27px);
+            font-weight: 900;
+            line-height: 1.15;
+            overflow-wrap: anywhere;
+            box-shadow: 0 0 16px rgba(255,255,255,.08);
+        }
+
+        .mute-button {
+            background: #1f2937;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 20px;
+        }
+
+        /* TIMER */
+
+        .timer-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .timer {
+            font-size: 58px;
+            font-weight: 900;
+        }
+
+        .timer.warning {
+            color: #f59e0b;
+        }
+
+        .timer.danger {
+            color: #ef4444;
+        }
+
+        /* CARTA */
+
+        .card {
+            background: white;
+            color: #111827;
+            border-radius: 25px;
+            padding: 30px 20px;
+            text-align: center;
+            flex: 1;
+            max-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,.35);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .word {
+            font-size: 38px;
+            font-weight: 900;
+            margin-bottom: 30px;
+        }
+
+        .forbidden-title {
+            color: #ef4444;
+            font-weight: 900;
+            margin-bottom: 15px;
+        }
+
+        .forbidden {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .forbidden span {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+
+        /* BOTÕES */
+
+        .game-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .correct,
+        .pass {
+            padding: 18px;
+            border-radius: 14px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .correct {
+            background: #16a34a;
+        }
+
+        .pass {
+            background: #374151;
+        }
+
+        /* PLACAR */
+
+        .scoreboard {
+            margin-top: 15px;
+            background: #1f2937;
+            border-radius: 14px;
+            padding: 10px;
+        }
+
+        .score-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 7px;
+        }
+
+        .score-row.current {
+            font-weight: bold;
+            background: #111827;
+        }
+
+        .score-row span {
+            font-weight: bold;
+        }
+
+        /* =========================
+           RESULTADO
+        ========================= */
+
+        #result {
+            justify-content: center;
+            text-align: center;
+        }
+
+        .result-title {
+            font-size: 36px;
+            margin-bottom: 30px;
+        }
+
+        .winner {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .final-score {
+            background: #1f2937;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+    </style>
+</head>
+
+<body>
+
+<!-- =========================
+     HOME
+========================= -->
+
+<div id="home" class="screen active">
+
+    <button class="help-button" type="button" onclick="openRules()" aria-label="Como jogar" title="Como jogar">i</button>
+
+    <img class="brand-logo brand-logo-home" src="https://jcloreto35.github.io/NaoPodeWeb/logo-nao-pode.png" alt="Não Pode!">
+
+    <div class="subtitle">
+        O jogo de palavras proibidas
+    </div>
+
+    <button class="main-button" onclick="showConfig()">
+        🎮 NOVA PARTIDA
+    </button>
+
+    <button class="secondary-button" onclick="configureRoom()">
+        🏠 CRIAR SALA
+    </button>
+
+    <button class="secondary-button" onclick="showJoinRoom()">
+        🔗 CONECTAR A UMA SALA
+    </button>
+
+</div>
+
+
+<dialog id="rulesDialog" class="rules-dialog" aria-labelledby="rulesTitle">
+    <h2 id="rulesTitle">Como jogar</h2>
+    <ul>
+        <li>Dividam-se em times. Cada time joga uma rodada pelo tempo configurado, que vem em 1 minuto por padrão.</li>
+        <li>Na sua vez, dê pistas para seu time adivinhar a palavra da carta sem falar as palavras proibidas exibidas nela.</li>
+        <li>Quando o time acertar, toque em <strong>Acertou</strong> para ganhar 1 ponto e receber outra carta. Se quiser pular, toque em <strong>Passou</strong>. O cronômetro continua contando.</li>
+        <li>Quando o tempo acabar, haverá um intervalo. Toque em <strong>Iniciar próximo time</strong> para começar a rodada seguinte.</li>
+        <li>Depois que todos os times jogarem, vence quem tiver mais pontos. Se a partida for em sala, somente o anfitrião inicia o próximo time e apenas o dispositivo do time atual pode marcar acertos ou passar cartas.</li>
+    </ul>
+    <button class="rules-close" type="button" onclick="closeRules()">ENTENDI</button>
+</dialog>
+
+
+<!-- =========================
+     CONFIGURAÇÃO
+========================= -->
+
+<div id="config" class="screen">
+
+    <div class="header">
+
+        <button class="back-button" onclick="showScreen('home')">
+            ←
+        </button>
+
+        <div class="config-heading">
+            <img class="brand-logo brand-logo-compact" src="https://jcloreto35.github.io/NaoPodeWeb/logo-nao-pode.png" alt="">
+            <h2>Configurar partida</h2>
+        </div>
+
+        <div style="width:30px"></div>
+
+    </div>
+
+    <!-- TIMES -->
+
+    <div class="section">
+
+        <div class="section-title">
+            TIMES
+        </div>
+
+        <div class="team-control">
+
+            <button onclick="changeTeams(-1)">
+                −
+            </button>
+
+            <div class="team-number">
+                <span id="teamCount">2</span>
+                times
+            </div>
+
+            <button onclick="changeTeams(1)">
+                +
+            </button>
+
+        </div>
+
+        <div id="teamNames" class="team-names"></div>
+
+    </div>
+
+
+    <!-- PONTUAÇÃO MÁXIMA -->
+
+    <div class="section">
+
+        <label class="section-title" for="maxScore">
+            PONTUAÇÃO MÁXIMA (OPCIONAL)
+        </label>
+
+        <input id="maxScore"
+               class="max-score-input"
+               type="number"
+               min="1"
+               step="1"
+               inputmode="numeric"
+               placeholder="Sem limite de pontos">
+
+    </div>
+
+
+    <!-- TEMPO -->
+
+    <div class="section">
+
+        <div class="section-title">
+            TEMPO POR TIME
+        </div>
+
+        <div class="custom-duration">
+            <input id="durationAmount" type="number" min="0.01" step="any" value="1" inputmode="decimal" aria-label="Duração da rodada">
+            <select id="durationUnit" aria-label="Unidade de tempo">
+                <option value="seconds">Segundos</option>
+                <option value="minutes" selected>Minutos</option>
+            </select>
+        </div>
+        <div id="durationError" class="room-error"></div>
+
+    </div>
+
+
+    <button id="configStartButton" class="main-button" onclick="startConfiguredGame()">
+        COMEÇAR!
+    </button>
+
+    <div id="roomSetupError" class="room-error room-only"></div>
+
+</div>
+
+
+<div id="intermission" class="screen">
+    <div class="intermission-content">
+        <h2>Vez encerrada!</h2>
+        <div class="room-info" id="intermissionMessage">Prepare-se para o próximo time.</div>
+        <div class="intermission-team" id="nextTeamName"></div>
+        <div class="intermission-note" id="intermissionNote">A partida continua quando o próximo time estiver pronto.</div>
+        <button id="nextTeamButton" class="main-button" onclick="startNextTeam()">INICIAR PRÓXIMO TIME</button>
+    </div>
+</div>
+
+
+<!-- =========================
+     CONECTAR À SALA
+========================= -->
+
+<div id="joinRoom" class="screen">
+    <div class="header">
+        <button class="back-button" onclick="showScreen('home')">←</button>
+        <h2>Conectar à sala</h2>
+        <div style="width:30px"></div>
+    </div>
+
+    <div class="section">
+        <label class="section-title" for="joinRoomCode">CÓDIGO DA SALA</label>
+        <input id="joinRoomCode" class="room-code-input" type="text" maxlength="5" inputmode="numeric" pattern="[0-9]{5}" autocomplete="off" placeholder="EX: 04217">
+    </div>
+
+    <div class="section">
+        <label class="section-title" for="joinTeamName">NOME DO TIME</label>
+        <input id="joinTeamName" class="team-name-input" type="text" maxlength="24" autocomplete="off" placeholder="Digite o nome do seu time">
+        <div class="room-info">Seu dispositivo será associado ao próximo time disponível.</div>
+    </div>
+
+    <div id="joinRoomError" class="room-error"></div>
+    <button class="main-button" onclick="submitJoinRoom()">CONECTAR</button>
+</div>
+
+
+<!-- =========================
+     SALA DE ESPERA
+========================= -->
+
+<div id="lobby" class="screen">
+    <div class="header">
+        <button class="back-button" onclick="leaveRoom()">←</button>
+        <h2>Sala de espera</h2>
+        <div style="width:30px"></div>
+    </div>
+
+    <div class="room-info">Compartilhe este código com os outros jogadores</div>
+    <div id="lobbyRoomCode" class="room-code"></div>
+    <button class="secondary-button" onclick="copyRoomCode()">COPIAR CÓDIGO</button>
+    <div class="section-title">TIMES NA SALA</div>
+    <div id="lobbyPlayers" class="room-players"></div>
+    <div id="lobbyStatus" class="room-info">Aguardando o início da partida...</div>
+    <div id="lobbyError" class="room-error"></div>
+    <button id="startRoomGameButton" class="main-button" onclick="startRoomGame()">INICIAR PARTIDA</button>
+</div>
+
+
+<!-- =========================
+     JOGO
+========================= -->
+
+<div id="game" class="screen">
+
+    <div class="game-header">
+
+        <div class="game-brand">
+            <img class="brand-logo brand-logo-game" src="https://jcloreto35.github.io/NaoPodeWeb/logo-nao-pode.png" alt="Não Pode!">
+            <div class="turn-team">
+                Vez do <span id="currentTeamName">Time 1</span>
+            </div>
+        </div>
+
+        <button class="mute-button"
+                onclick="toggleMute()"
+                id="muteButton">
+            🔊
+        </button>
+
+    </div>
+
+
+    <!-- TIMER -->
+
+    <div class="timer-container">
+
+        <div id="timer" class="timer">
+            30
+        </div>
+
+    </div>
+
+
+    <!-- CARTA -->
+
+    <div class="card">
+<div id="cardWord" class="word">
+            GUITARRA
+        </div>
+
+        <div class="forbidden-title">
+            🚫 NÃO PODE FALAR
+        </div>
+
+        <div id="forbiddenWords" class="forbidden">
+        </div>
+
+    </div>
+
+
+    <!-- BOTÕES -->
+
+    <div class="game-buttons">
+
+        <button class="correct"
+                onclick="correctAnswer()">
+            ✓ ACERTOU
+        </button>
+
+        <button class="pass"
+                onclick="passCard()">
+            → PASSOU
+        </button>
+
+    </div>
+
+
+    <!-- PLACAR -->
+
+    <div class="scoreboard"
+         id="scoreboard">
+    </div>
+
+</div>
+
+
+<!-- =========================
+     RESULTADO
+========================= -->
+
+<div id="result" class="screen">
+
+    <img class="brand-logo brand-logo-result" src="https://jcloreto35.github.io/NaoPodeWeb/logo-nao-pode.png" alt="Não Pode!">
+
+    <div class="result-title">
+        🏆 FIM DE JOGO!
+    </div>
+
+    <div class="winner" id="winner">
+    </div>
+
+    <div id="finalScores">
+    </div>
+
+    <button class="main-button"
+            onclick="showConfig()">
+        JOGAR NOVAMENTE
+    </button>
+
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+
+<script>
+
+const firebaseConfig = {
+    apiKey: "AIzaSyDDStT7-Hj98UW5_IQeKG13_GtJfhn7_as",
+    authDomain: "naopode-59853.firebaseapp.com",
+    databaseURL: "https://naopode-59853-default-rtdb.firebaseio.com",
+    projectId: "naopode-59853",
+    storageBucket: "naopode-59853.firebasestorage.app",
+    messagingSenderId: "116067381518",
+    appId: "1:116067381518:web:93c8b8c20e7ac4645b275f"
+};
+
+let firebaseApp = null;
+let firebaseAuth = null;
+let firebaseDb = null;
+let activeRoomCode = null;
+let activeRoomRef = null;
+let activeRoomListener = null;
+let roomActionsRef = null;
+let roomActionsListener = null;
+let playerUid = null;
+let isRoomHost = false;
+let roomTeamIndex = null;
+let pendingRoomAction = false;
+let lastRoomCardIndex = null;
+let roomActionQueue = Promise.resolve();
+let isCreatingRoom = false;
+let onlineRoomData = null;
+let onlineGameState = null;
+let serverTimeOffset = 0;
+let roomTimerStartedAt = null;
+let endingOnlineRound = false;
+let roomTeamName = "";
+
+/* ======================================
+   BANCO DE CARTAS
+====================================== */
+
+const cards = [
+    { word: "BASQUETE", forbidden: ["NBA", "CESTA", "QUADRA", "BOLA", "BATER"] },
+    { word: "ATLETA", forbidden: ["ESPORTE", "TREINO", "PESSOA", "COMPETIÇÃO", "PROFISSÃO"] },
+    { word: "FUTEBOL", forbidden: ["BOLA", "GOL", "CAMPO", "CHUTE", "JOGADOR"] },
+    { word: "PIZZA", forbidden: ["QUEIJO", "MASSA", "ITÁLIA", "FATIA", "FORNO"] },
+    { word: "CINEMA", forbidden: ["FILME", "PIPOCA", "TELA", "ATOR", "INGRESSO"] },
+    { word: "PRAIA", forbidden: ["MAR", "AREIA", "SOL", "ONDA", "CALOR"] },
+    { word: "CAFÉ", forbidden: ["BEBIDA", "XÍCARA", "MANHÃ", "QUENTE", "AÇÚCAR"] },
+    { word: "AVIÃO", forbidden: ["VOAR", "PILOTO", "CÉU", "VIAGEM", "AEROPORTO"] },
+    { word: "MÉDICO", forbidden: ["HOSPITAL", "SAÚDE", "REMÉDIO", "CONSULTA", "DOENÇA"] },
+    { word: "PROFESSOR", forbidden: ["ESCOLA", "AULA", "ALUNO", "ENSINAR", "LIVRO"] },
+    { word: "GATO", forbidden: ["ANIMAL", "FELINO", "PET", "MIAU", "LEITE"] },
+    { word: "CACHORRO", forbidden: ["LATIR", "PET", "ANIMAL", "CÃO", "OSSO"] },
+    { word: "TELEFONE", forbidden: ["LIGAR", "CELULAR", "CHAMADA", "FALAR", "NÚMERO"] },
+    { word: "MÚSICA", forbidden: ["CANTAR", "SOM", "INSTRUMENTO", "BANDA", "OUVIR"] },
+    { word: "COMPUTADOR", forbidden: ["INTERNET", "TELA", "TECLADO", "NOTEBOOK", "MOUSE"] },
+    { word: "CARRO", forbidden: ["DIRIGIR", "RODA", "MOTOR", "VEÍCULO", "ESTRADA"] },
+    { word: "CHOCOLATE", forbidden: ["DOCE", "CACAU", "LEITE", "BARRA", "SOBREMESA"] },
+    { word: "LIVRO", forbidden: ["LER", "PÁGINA", "AUTOR", "HISTÓRIA", "BIBLIOTECA"] },
+    { word: "RELÓGIO", forbidden: ["HORA", "TEMPO", "MINUTO", "PULSO", "DESPERTADOR"] },
+    { word: "ASTRONAUTA", forbidden: ["ESPAÇO", "LUA", "FOGUETE", "NASA", "GRAVIDADE"] },
+    { word: "PISCINA", forbidden: ["ÁGUA", "NADAR", "VERÃO", "SOL", "MERGULHO"] },
+    { word: "FESTA", forbidden: ["ANIVERSÁRIO", "BOLO", "MÚSICA", "AMIGOS", "CONVITE"] },
+    { word: "DENTISTA", forbidden: ["DENTE", "BOCA", "ESCOVA", "DOR", "RISO"] },
+    { word: "SORVETE", forbidden: ["GELADO", "CASQUINHA", "DOCE", "VERÃO", "SABOR"] },
+    { word: "BOMBEIRO", forbidden: ["FOGO", "INCÊNDIO", "ÁGUA", "SERVIÇO", "CAMINHÃO"] },
+    { word: "POLÍCIA", forbidden: ["PRENDER", "CRIME", "SIRENE", "VIATURA", "SEGURANÇA"] },
+    { word: "AEROPORTO", forbidden: ["AVIÃO", "MALA", "EMBARQUE", "VOO", "VIAGEM"] },
+    { word: "MUSEU", forbidden: ["ARTE", "QUADRO", "HISTÓRIA", "EXPOSIÇÃO", "ANTIGO"] },
+    { word: "JARDIM", forbidden: ["FLOR", "PLANTA", "TERRA", "VERDE", "GRAMA"] },
+    { word: "SUPERMERCADO", forbidden: ["COMPRAS", "CARRINHO", "COMIDA", "CAIXA", "PREÇO"] },
+    { word: "PADARIA", forbidden: ["PÃO", "CAFÉ", "DOCE", "MANHÃ", "FARINHA"] },
+    { word: "TEATRO", forbidden: ["PALCO", "ATOR", "PEÇA", "PLATEIA", "DRAMA"] },
+    { word: "CIRCO", forbidden: ["PALHAÇO", "LONA", "MAGIA", "PIPOCA", "MALABARISTA"] },
+    { word: "HOTEL", forbidden: ["QUARTO", "CAMA", "VIAGEM", "HÓSPEDE", "RECEPÇÃO"] },
+    { word: "RESTAURANTE", forbidden: ["COMIDA", "GARÇOM", "PRATO", "CARDÁPIO", "ALMOÇO"] },
+    { word: "HOSPITAL", forbidden: ["MÉDICO", "ENFERMEIRO", "REMÉDIO", "DOR", "LEITO"] },
+    { word: "ESCOLA", forbidden: ["ALUNO", "AULA", "PROFESSOR", "CADERNO", "PROVA"] },
+    { word: "ESTÁDIO", forbidden: ["FUTEBOL", "JOGO", "TORCIDA", "CAMPO", "INGRESSO"] },
+    { word: "BIBLIOTECA", forbidden: ["LIVRO", "SILÊNCIO", "ESTUDAR", "LEITURA", "ESTANTE"] },
+    { word: "PARQUE", forbidden: ["ÁRVORE", "BRINCAR", "BANCO", "VERDE", "PASSEIO"] },
+    { word: "ZOO", forbidden: ["ANIMAL", "JAULA", "LEÃO", "VISITA", "BICHO"] },
+    { word: "TREM", forbidden: ["TRILHO", "ESTAÇÃO", "LOCOMOTIVA", "VIAGEM", "VAGÃO"] },
+    { word: "NAVIO", forbidden: ["MAR", "ÁGUA", "BARCO", "CRUZEIRO", "CAPITÃO"] },
+    { word: "BICICLETA", forbidden: ["PEDAL", "RODA", "CICLISMO", "CAPACETE", "ANDAR"] },
+    { word: "MOTOCICLETA", forbidden: ["MOTO", "CAPACETE", "DUAS RODAS", "PILOTAR", "RONCO"] },
+    { word: "ÔNIBUS", forbidden: ["PASSAGEM", "PONTO", "MOTORISTA", "TRANSPORTE", "RUA"] },
+    { word: "TÁXI", forbidden: ["CARRO", "MOTORISTA", "CORRIDA", "AMARELO", "PAGAR"] },
+    { word: "FOGUETE", forbidden: ["ESPAÇO", "NASA", "LUA", "LANÇAMENTO", "ASTRONAUTA"] },
+    { word: "SUBMARINO", forbidden: ["FUNDO", "MAR", "OCEANO", "ÁGUA", "SUBMERSO"] },
+    { word: "HELICÓPTERO", forbidden: ["HÉLICE", "VOAR", "CÉU", "AR", "PILOTO"] },
+    { word: "PANTANAL", forbidden: ["ANIMAL", "MATO", "NATUREZA", "JACARÉ", "RIO"] },
+    { word: "AMAZÔNIA", forbidden: ["FLORESTA", "MATA", "VERDE", "ÁRVORE", "RIO"] },
+    { word: "DESERTO", forbidden: ["AREIA", "CALOR", "CACTO", "SOL", "SECO"] },
+    { word: "VULCÃO", forbidden: ["LAVA", "FOGO", "MONTANHA", "ERUPÇÃO", "PEDRA"] },
+    { word: "CASCATA", forbidden: ["ÁGUA", "QUEDA", "RIO", "NATUREZA", "BANHO"] },
+    { word: "MONTANHA", forbidden: ["ALTO", "ESCALAR", "PICO", "NEVE", "PEDRA"] },
+    { word: "CAVERNA", forbidden: ["ESCURO", "PEDRA", "MORCEGO", "BURACO", "ROCHA"] },
+    { word: "ILHA", forbidden: ["MAR", "ÁGUA", "PRAIA", "ISOLADO", "TERRA"] },
+    { word: "NEVE", forbidden: ["FRIO", "GELO", "INVERNO", "BRANCO", "BONECO"] },
+    { word: "CHUVA", forbidden: ["ÁGUA", "NUVEM", "TEMPESTADE", "GUARDA-CHUVA", "GOTA"] },
+    { word: "SOL", forbidden: ["DIA", "CALOR", "LUZ", "CÉU", "AMARELO"] },
+    { word: "LUA", forbidden: ["NOITE", "ESPAÇO", "CHEIA", "CÉU", "BRANCA"] },
+    { word: "ESTRELA", forbidden: ["CÉU", "NOITE", "BRILHO", "ESPAÇO", "CELESTE"] },
+    { word: "ARCO-ÍRIS", forbidden: ["CORES", "CHUVA", "SOL", "CÉU", "DESENHO"] },
+    { word: "VENTO", forbidden: ["AR", "SOPRAR", "FURACÃO", "BRISA", "FRIO"] },
+    { word: "FOGO", forbidden: ["QUEIMAR", "QUENTE", "FUMAÇA", "CHAMA", "CALOR"] },
+    { word: "GELO", forbidden: ["FRIO", "CONGELAR", "ÁGUA", "CUBO", "SORVETE"] },
+    { word: "TERRA", forbidden: ["CHÃO", "PLANETA", "SUJEIRA", "PLANTAR", "MUNDO"] },
+    { word: "PEDRA", forbidden: ["DURA", "ROCHA", "CHÃO", "CONSTRUÇÃO", "MINERAL"] },
+    { word: "OURO", forbidden: ["AMARELO", "VALIOSO", "ANEL", "RIQUEZA", "METAL"] },
+    { word: "PRATA", forbidden: ["COR", "ALIANÇA", "SEGUNDO", "METAL", "JÓIA"] },
+    { word: "DIAMANTE", forbidden: ["PEDRA", "BRILHO", "VALIOSO", "ANEL", "DURO"] },
+    { word: "AMPOULETA", forbidden: ["TEMPO", "RELÓGIO", "MINUTO", "MEDIR", "AREIA"] },
+    { word: "LÂMPADA", forbidden: ["LUZ", "IDEIA", "TETO", "ILUMINAR", "ENERGIA"] },
+    { word: "ESPELHO", forbidden: ["REFLEXO", "VIDRO", "OLHAR", "IMAGEM", "ROSTO"] },
+    { word: "TESOURA", forbidden: ["CORTAR", "PAPEL", "ESCOLA", "LÂMINA", "COSTURA"] },
+    { word: "MARTELO", forbidden: ["PREGO", "FERRAMENTA", "BATER", "CONSTRUÇÃO", "MAÇO"] },
+    { word: "CHAVE", forbidden: ["PORTA", "FECHADURA", "ABRIR", "SEGREDO", "CADEADO"] },
+    { word: "CADEADO", forbidden: ["CHAVE", "FECHAR", "SEGURANÇA", "PORTÃO", "CORRENTE"] },
+    { word: "CORRENTE", forbidden: ["ELO", "CADEADO", "METAL", "PRENDER", "LIGAÇÃO"] },
+    { word: "VELA", forbidden: ["FOGO", "CERA", "LUZ", "ANIVERSÁRIO", "BOLO"] },
+    { word: "BOLO", forbidden: ["FESTA", "ANIVERSÁRIO", "DOCE", "VELA", "FATIA"] },
+    { word: "PIPOCA", forbidden: ["CINEMA", "MILHO", "PANELA", "SAL", "SAQUINHO"] },
+    { word: "HAMBÚRGUER", forbidden: ["CARNE", "PÃO", "LANCHE", "FAST FOOD", "QUEIJO"] },
+    { word: "BATATA FRITA", forbidden: ["LANCHE", "ÓLEO", "CROCANTE", "KETCHUP", "FAST FOOD"] },
+    { word: "SUCO", forbidden: ["FRUTA", "BEBER", "ÁGUA", "COPO", "AÇÚCAR"] },
+    { word: "REFRIGERANTE", forbidden: ["GÁS", "LATA", "GELADO", "BEBIDA", "AÇÚCAR"] },
+    { word: "CERVEJA", forbidden: ["BEBIDA", "ÁLCOOL", "LATA", "GELADA", "BAR"] },
+    { word: "VINHO", forbidden: ["UVA", "GARRAFA", "TAÇA", "ÁLCOOL", "TINTO"] },
+    { word: "ÁGUA", forbidden: ["SEDE", "BEBER", "TRANSPARENTE", "GARRAFA", "COPO"] },
+    { word: "LEITE", forbidden: ["VACA", "CAIXA", "BRANCO", "CAFÉ", "BEBER"] },
+    { word: "QUEIJO", forbidden: ["LEITE", "AMARELO", "PIZZA", "FATIAR", "MINAS"] },
+    { word: "OVO", forbidden: ["GALINHA", "FRITAR", "COZINHAR", "GEMA", "CLARA"] },
+    { word: "PÃO", forbidden: ["PADARIA", "CAFÉ", "MANHÃ", "MASSA", "FRANCÊS"] },
+    { word: "ARROZ", forbidden: ["FEIJÃO", "BRANCO", "COMIDA", "ALMOÇO", "GRÃO"] },
+    { word: "FEIJOADA", forbidden: ["FEIJÃO", "CARNE", "DOMINGO", "SAMBA", "ARROZ"] },
+    { word: "MAÇÃ", forbidden: ["FRUTA", "VERMELHA", "BRANCA DE NEVE", "VERDE", "ÁRVORE"] },
+    { word: "BANANA", forbidden: ["FRUTA", "MACACO", "AMARELA", "CASCA", "VITAMINA"] },
+    { word: "LARANJA", forbidden: ["FRUTA", "SUCO", "VITAMINA C", "COR", "CASCA"] },
+    { word: "UVA", forbidden: ["FRUTA", "VINHO", "CACHO", "ROXA", "VERDE"] },
+    { word: "MELANCIA", forbidden: ["FRUTA", "VERDE", "VERMELHA", "SEMENTE", "GRANDE"] },
+    { word: "MORANGO", forbidden: ["FRUTA", "VERMELHO", "DOCE", "BOLO", "TORTA"] },
+    { word: "ABACAXI", forbidden: ["FRUTA", "CASCA", "COROA", "AZEDO", "AMARELO"] },
+    { word: "LIMÃO", forbidden: ["AZEDO", "VERDE", "SUCO", "CAIPIRINHA", "FRUTA"] },
+    { word: "TOMATE", forbidden: ["SALADA", "VERMELHO", "MOLHO", "FRUTA", "PIZZA"] },
+    { word: "CENOURA", forbidden: ["COELHO", "LARANJA", "BOLO", "LEGUME", "HORTA"] },
+    { word: "BATATA", forbidden: ["FRITA", "PURÊ", "LEGUME", "RAIZ", "ASSADA"] },
+    { word: "CEBOLA", forbidden: ["CHORAR", "TEMPERO", "CORTAR", "CAMADAS", "ANEL"] },
+    { word: "ALHO", forbidden: ["TEMPERO", "DENTE", "CHEIRO", "REFOGAR", "COMIDA"] },
+    { word: "SAL", forbidden: ["COMIDA", "TEMPERO", "BRANCO", "SALGADO", "MAR"] },
+    { word: "AÇÚCAR", forbidden: ["DOCE", "CAFÉ", "BRANCO", "SOBREMESA", "BOLO"] },
+    { word: "PIMENTA", forbidden: ["ARDIDA", "VERMELHA", "TEMPERO", "FOGO", "MOLHO"] },
+    { word: "SOPA", forbidden: ["QUENTE", "COLHER", "PRATO", "INVERNO", "LEGUMES"] },
+    { word: "SALADA", forbidden: ["FOLHAS", "ALFACE", "VERDE", "SAUDÁVEL", "TOMATE"] },
+    { word: "CARNE", forbidden: ["CHURRASCO", "BOI", "FRITAR", "ASSAR", "ALMOÇO"] },
+    { word: "FRANGO", forbidden: ["AVE", "PENA", "OVO", "ASSADO", "GRELHADO"] },
+    { word: "PEIXE", forbidden: ["MAR", "ÁGUA", "NADAR", "RIO", "ANZOL"] },
+    { word: "CAMARÃO", forbidden: ["MAR", "FRUTO DO MAR", "ROSA", "PEIXE", "PRAIA"] },
+    { word: "SUSHI", forbidden: ["JAPONÊS", "PEIXE", "ARROZ", "CRU", "ALGA"] },
+    { word: "MACARRÃO", forbidden: ["MASSA", "MOLHO", "ITÁLIA", "SPAGHETTI", "PRATO"] },
+    { word: "PANQUECA", forbidden: ["MASSA", "MOLHO", "DOCE", "CAFÉ", "FRIGIDEIRA"] },
+    { word: "PASTEL", forbidden: ["FEIRA", "FRITO", "VENTO", "CALDO DE CANA", "MASSA"] },
+    { word: "COXINHA", forbidden: ["FRANGO", "SALGADO", "MASSA", "FRITA", "FESTA"] },
+    { word: "EMPADA", forbidden: ["SALGADO", "MASSA", "FRANGO", "FORNO", "SECA"] },
+    { word: "PIPOQUEIRA", forbidden: ["PIPOCA", "MILHO", "FOGO", "CINEMA", "PANELA"] },
+    { word: "PANELA", forbidden: ["COZINHAR", "COMIDA", "TAMPA", "CABO", "FRIGIDEIRA"] },
+    { word: "FOGÃO", forbidden: ["FOGO", "COZINHA", "FORNO", "BOCA", "GÁS"] },
+    { word: "GELADEIRA", forbidden: ["FRIO", "GELO", "COZINHA", "PORTA", "ALIMENTO"] },
+    { word: "MICRO-ONDAS", forbidden: ["ESQUENTAR", "COZINHA", "PRATO", "TEMPO", "RÁPIDO"] },
+    { word: "LIQUIDIFICADOR", forbidden: ["BATIDO", "SUCO", "JARRA", "LÂMINA", "COZINHA"] },
+    { word: "PRATO", forbidden: ["COMIDA", "ALMOÇO", "VIDRO", "MESA", "JANTAR"] },
+    { word: "TALHER", forbidden: ["GARFO", "FACA", "COLHER", "COMIDA", "MESA"] },
+    { word: "GARFO", forbidden: ["COMIDA", "TALHER", "ESPETAR", "MASSA", "MESA"] },
+    { word: "FACA", forbidden: ["CORTAR", "TALHER", "AÇO", "LÂMINA", "CARNE"] },
+    { word: "COLHER", forbidden: ["SOPA", "TALHER", "TOMAR", "DOCE", "MESA"] },
+    { word: "COPO", forbidden: ["BEBER", "ÁGUA", "VIDRO", "SUCO", "MESA"] },
+    { word: "TAÇA", forbidden: ["VINHO", "BRINDAR", "VIDRO", "BEBIDA", "FESTA"] },
+    { word: "XÍCARA", forbidden: ["CAFÉ", "CHÁ", "ASA", "QUENTE", "PIRES"] },
+    { word: "GUARDANAPO", forbidden: ["PAPEL", "BOCA", "MESA", "LIMPAR", "SUJEIRA"] },
+    { word: "TOALHA", forbidden: ["BANHO", "ENXUGAR", "CORPO", "PRAIA", "ROSTO"] },
+    { word: "SABONETE", forbidden: ["BANHO", "CHEIRO", "LAVAR", "ESPUMA", "CORPO"] },
+    { word: "SHAMPOO", forbidden: ["CABELO", "BANHO", "LAVAR", "ESPUMA", "CABEÇA"] },
+    { word: "ESCOVA DE DENTES", forbidden: ["PASTA", "ESCOVA", "BOCA", "LAVAR", "DENTE"] },
+    { word: "PASTA DE DENTES", forbidden: ["ESCOVA", "BOCA", "TUBO", "MENTA", "DENTE"] },
+    { word: "PENTE", forbidden: ["CABELO", "PENTEAR", "FIOS", "CABEÇA", "CUIDADO"] },
+    { word: "CAMA", forbidden: ["DORMIR", "QUARTO", "COLCHÃO", "TRAVESSEIRO", "NOITE"] },
+    { word: "COLCHÃO", forbidden: ["CAMA", "DORMIR", "MACIO", "MOLA", "ESPUMA"] },
+    { word: "TRAVESSEIRO", forbidden: ["CABEÇA", "CAMA", "DORMIR", "MACIO", "FRONHA"] },
+    { word: "COBERTOR", forbidden: ["FRIO", "CAMA", "COBRIR", "QUENTINHO", "INVERNO"] },
+    { word: "SOFÁ", forbidden: ["SALA", "SENTAR", "TV", "CONFORTÁVEL", "ALMOFADA"] },
+    { word: "TELEVISÃO", forbidden: ["ASSISTIR", "CANAL", "TELA", "SALA", "CONTROLE"] },
+    { word: "CONTROLE REMOTO", forbidden: ["TV", "MUDAR", "CANAL", "PILHA", "BOTÃO"] },
+    { word: "ARMÁRIO", forbidden: ["ROUPA", "QUARTO", "GUARDAR", "PORTA", "CABIDE"] },
+    { word: "MESA", forbidden: ["CADEIRA", "COMIDA", "SALA", "MADEIRA", "SENTAR"] },
+    { word: "CADEIRA", forbidden: ["SENTAR", "MESA", "ENCOSTO", "SALA", "PERNAS"] },
+    { word: "PORTA", forbidden: ["ABRIR", "FECHAR", "MAÇANETA", "ENTRADA", "CASA"] },
+    { word: "JANELA", forbidden: ["VIDRO", "VER", "ABRIR", "VENTO", "SOL"] },
+    { word: "PAREDE", forbidden: ["TINTA", "TIJOLO", "QUADRO", "CASA", "SALA"] },
+    { word: "TETO", forbidden: ["LÂMPADA", "ALTO", "CASA", "TELHADO", "FORRO"] },
+    { word: "CHÃO", forbidden: ["PISAR", "TAPETE", "PISO", "LIMPAR", "ANDAR"] },
+    { word: "TAPETE", forbidden: ["CHÃO", "PISAR", "SALA", "DECORAÇÃO", "TECIDO"] },
+    { word: "VASSOURA", forbidden: ["VARRER", "CHÃO", "LIMPEZA", "CASA", "BRUXA"] },
+    { word: "RODO", forbidden: ["ÁGUA", "CHÃO", "LIMPEZA", "PANO", "SECAR"] },
+    { word: "BALDE", forbidden: ["ÁGUA", "LIMPEZA", "SABÃO", "PLÁSTICO", "ALÇA"] },
+    { word: "SABÃO", forbidden: ["LAVAR", "LIMPEZA", "ESPUMA", "ROUPA", "LOUÇA"] },
+    { word: "ESPONJA", forbidden: ["LOUÇA", "LAVAR", "AMARELA", "COZINHA", "SABÃO"] },
+    { word: "LIXEIRA", forbidden: ["LIXO", "SUJEIRA", "SACO", "DESCARTE", "RESÍDUO"] },
+    { word: "TECLADO", forbidden: ["DIGITAR", "COMPUTADOR", "TECLAS", "ESCREVER", "LETRA"] },
+    { word: "MOUSE", forbidden: ["COMPUTADOR", "CLICAR", "PONTEIRO", "FIO", "PAD"] },
+    { word: "FONE DE OUVIDO", forbidden: ["MÚSICA", "OUVIR", "SOM", "ORELHA", "BLUETOOTH"] },
+    { word: "CARREGADOR", forbidden: ["BATERIA", "CELULAR", "TOMADA", "CABO", "ENERGIA"] },
+    { word: "TOMADA", forbidden: ["ENERGIA", "PLUGUE", "PAREDE", "CHOQUE", "ELETRICIDADE"] },
+    { word: "PIANO", forbidden: ["MÚSICA", "TECLAS", "TOCAR", "CAUDA", "NOTAS"] },
+    { word: "VIOLÃO", forbidden: ["CORDAS", "MÚSICA", "TOCAR", "ACÚSTICO", "MPB"] },
+    { word: "GUITARRA", forbidden: ["ROCK", "AMPLIFICADOR", "CORDAS", "ELÉTRICA", "MÚSICA"] },
+    { word: "BATERIA", forbidden: ["BAQUETA", "RITMO", "PRATOS", "ROCK", "MÚSICA"] },
+    { word: "FLAUTA", forbidden: ["SOPRAR", "MÚSICA", "DOCE", "INSTRUMENTO", "SOM"] },
+    { word: "FESTA JUNINA", forbidden: ["QUADRILHA", "MILHO", "BANDEIRINHA", "FOGUEIRA", "CHAPÉU"] }
+];
+
+
+
+
+/* ======================================
+   VARIÁVEIS
+====================================== */
+
+// null significa que todos os temas estão selecionados.
+let teamCount = 2;
+
+let selectedTime = 60;
+let nextTeamIndex = null;
+let startingNextTeam = false;
+
+let maxScore = null;
+
+let currentTeam = 0;
+
+let teams = [];
+
+const teamColorPalette = [
+    "#38bdf8", "#f472b6", "#facc15", "#4ade80",
+    "#c084fc", "#fb923c", "#2dd4bf", "#fb7185"
+];
+
+let setupTeamColors = getRandomTeamColors(teamCount);
+
+let usedCards = [];
+
+let currentCard = null;
+
+let timerInterval = null;
+
+let timeRemaining = 60;
+
+let muted = false;
+
+renderTeamNameInputs();
+
+
+/* ======================================
+   NAVEGAÇÃO
+====================================== */
+
+function showScreen(id) {
+
+    document
+        .querySelectorAll(".screen")
+        .forEach(screen => {
+            screen.classList.remove("active");
+        });
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+}
+
+
+function openRules() {
+
+    document.getElementById("rulesDialog").showModal();
+
+}
+
+
+function closeRules() {
+
+    document.getElementById("rulesDialog").close();
+
+}
+
+
+function showConfig() {
+
+    if (activeRoomRef && activeRoomListener) activeRoomRef.off("value", activeRoomListener);
+    if (roomActionsRef && roomActionsListener) roomActionsRef.off("child_added", roomActionsListener);
+    activeRoomRef = null;
+    activeRoomListener = null;
+    roomActionsRef = null;
+    roomActionsListener = null;
+    activeRoomCode = null;
+    onlineRoomData = null;
+    onlineGameState = null;
+    isRoomHost = false;
+    startingNextTeam = false;
+    document.getElementById("nextTeamButton").disabled = false;
+    isCreatingRoom = false;
+    document.body.classList.remove("room-setup");
+    document.getElementById("configStartButton").textContent = "COMEÇAR!";
+    document.getElementById("roomSetupError").textContent = "";
+    showScreen("config");
+
+}
+
+
+function configureRoom() {
+
+    isCreatingRoom = true;
+    document.body.classList.add("room-setup");
+    document.getElementById("configStartButton").textContent = "CRIAR SALA";
+    document.getElementById("roomSetupError").textContent = "";
+    showScreen("config");
+
+}
+
+
+function showJoinRoom() {
+
+    document.getElementById("joinRoomError").textContent = "";
+    showScreen("joinRoom");
+
+}
+
+
+function ensureFirebase() {
+
+    if (!firebaseConfig.databaseURL) {
+        throw new Error("Crie o Realtime Database no Firebase e informe o databaseURL antes de usar as salas.");
+    }
+
+    if (!firebaseApp) {
+        if (!window.firebase) {
+            throw new Error("Não foi possível carregar o Firebase. Confira sua conexão com a internet.");
+        }
+        firebaseApp = firebase.initializeApp(firebaseConfig);
+        firebaseAuth = firebase.auth();
+        firebaseDb = firebase.database();
+        firebaseDb.ref(".info/serverTimeOffset").on("value", snapshot => {
+            serverTimeOffset = snapshot.val() || 0;
+        });
+    }
+
+}
+
+
+async function getRoomUser() {
+
+    ensureFirebase();
+    if (!firebaseAuth.currentUser) {
+        await firebaseAuth.signInAnonymously();
+    }
+    playerUid = firebaseAuth.currentUser.uid;
+    return playerUid;
+
+}
+
+
+function makeRoomCode() {
+
+    const randomValues = new Uint32Array(1);
+    crypto.getRandomValues(randomValues);
+    return String(randomValues[0] % 100000).padStart(5, "0");
+
+}
+
+
+function showRoomError(elementId, error) {
+
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const messages = {
+        "auth/operation-not-allowed": "Ative o login anônimo em Authentication no Firebase.",
+        "auth/api-key-not-valid": "O Firebase rejeitou a chave da API. Confira se o firebaseConfig foi copiado do app Web correto e se a chave Browser está ativa no projeto.",
+        "auth/api-key-not-valid.-please-pass-a-valid-api-key.": "O Firebase rejeitou a chave da API. Confira se o firebaseConfig foi copiado do app Web correto e se a chave Browser está ativa no projeto.",
+        "auth/invalid-api-key": "O Firebase rejeitou a chave da API. Confira se o firebaseConfig foi copiado do app Web correto e se a chave Browser está ativa no projeto.",
+        "auth/unauthorized-domain": "Este domínio ainda não está autorizado em Authentication → Settings → Authorized domains no Firebase.",
+        "database/permission-denied": "O Firebase bloqueou o acesso. Confira as regras de segurança do Realtime Database.",
+        "PERMISSION_DENIED": "O Firebase bloqueou o acesso. Confira as regras de segurança do Realtime Database."
+    };
+    element.textContent = messages[error.code] || error.message || "Não foi possível acessar a sala.";
+
+}
+
+
+async function copyRoomCode() {
+
+    try {
+        await navigator.clipboard.writeText(activeRoomCode || "");
+        document.getElementById("lobbyStatus").textContent = "Código copiado. Compartilhe com os outros jogadores.";
+    } catch {
+        document.getElementById("lobbyStatus").textContent = "Selecione e copie o código da sala acima.";
+    }
+
+}
+
+
+async function startConfiguredGame() {
+
+    if (isCreatingRoom) {
+        await createRoom();
+    } else {
+        startGame();
+    }
+
+}
+
+
+async function createRoom() {
+
+    const errorElement = document.getElementById("roomSetupError");
+    errorElement.textContent = "";
+    const duration = getConfiguredDuration();
+    if (!duration) {
+        document.getElementById("durationError").textContent = "Informe um tempo válido maior que zero.";
+        return;
+    }
+    selectedTime = duration;
+    document.getElementById("durationError").textContent = "";
+
+    try {
+        const hostUid = await getRoomUser();
+        const configuredTeams = Array.from(document.querySelectorAll("#teamNames input"), (input, index) => ({
+            name: input.value.trim() || `Time ${index + 1}`,
+            color: setupTeamColors[index],
+            score: 0
+        }));
+        const scoreLimit = Number(document.getElementById("maxScore").value);
+        const initialRoom = {
+            hostUid,
+            status: "waiting",
+            createdAt: firebase.database.ServerValue.TIMESTAMP,
+            config: {
+                teams: configuredTeams,
+                selectedTime,
+                maxScore: Number.isInteger(scoreLimit) && scoreLimit > 0 ? scoreLimit : null
+            },
+            teamAssignments: { "0": hostUid },
+            game: null
+        };
+
+        let roomCode = null;
+        for (let attempt = 0; attempt < 12; attempt++) {
+            const candidateCode = makeRoomCode();
+            const roomRef = firebaseDb.ref(`rooms/${candidateCode}`);
+            try {
+                const result = await roomRef.transaction(current => current === null ? initialRoom : undefined);
+                if (result.committed) {
+                    roomCode = candidateCode;
+                    break;
+                }
+            } catch (error) {
+                if (error.code !== "PERMISSION_DENIED" && error.code !== "database/permission-denied") {
+                    throw error;
+                }
+            }
+        }
+
+        if (!roomCode) {
+            throw new Error("Não foi possível gerar um código livre. Confira as regras do banco ou tente novamente.");
+        }
+
+        await firebaseDb.ref(`rooms/${roomCode}/players/${hostUid}`).set({
+            name: configuredTeams[0].name,
+            teamIndex: 0
+        });
+        connectToRoom(roomCode, true);
+    } catch (error) {
+        showRoomError("roomSetupError", error);
+        showScreen("config");
+    }
+
+}
+
+
+async function submitJoinRoom() {
+
+    const errorElement = document.getElementById("joinRoomError");
+    errorElement.textContent = "";
+    const code = document.getElementById("joinRoomCode").value.trim();
+    roomTeamName = document.getElementById("joinTeamName").value.trim();
+
+    if (!/^\d{5}$/.test(code)) {
+        errorElement.textContent = "Digite os 5 números informados pelo anfitrião.";
+        return;
+    }
+    if (!roomTeamName) {
+        errorElement.textContent = "Informe o nome do seu time para entrar na sala.";
+        return;
+    }
+
+    try {
+        const uid = await getRoomUser();
+        const roomRef = firebaseDb.ref(`rooms/${code}`);
+        const snapshot = await roomRef.once("value");
+        const room = snapshot.val();
+        if (!room) throw new Error("Sala não encontrada. Confira o código.");
+        if (room.status !== "waiting") {
+            if (!room.players?.[uid]) {
+                throw new Error("A partida já começou e a sala não aceita novos times.");
+            }
+            connectToRoom(code, uid === room.hostUid);
+            return;
+        }
+
+        let teamIndex = room.players?.[uid]?.teamIndex;
+        if (teamIndex === undefined) {
+            const assignments = room.teamAssignments || {};
+            for (let index = 0; index < room.config.teams.length; index++) {
+                if (assignments[index] && assignments[index] !== uid) continue;
+                const assignmentRef = roomRef.child(`teamAssignments/${index}`);
+                const result = await assignmentRef.transaction(current => current === null ? uid : undefined);
+                if (result.committed || result.snapshot.val() === uid) {
+                    teamIndex = index;
+                    break;
+                }
+            }
+            if (teamIndex === undefined) {
+                throw new Error("Todos os times da sala já estão conectados.");
+            }
+            try {
+                await roomRef.child(`players/${uid}`).set({ name: roomTeamName, teamIndex });
+            } catch (error) {
+                await roomRef.child(`teamAssignments/${teamIndex}`).remove().catch(() => {});
+                throw error;
+            }
+        } else {
+            await roomRef.child(`players/${uid}/name`).set(roomTeamName);
+        }
+        connectToRoom(code, uid === room.hostUid);
+    } catch (error) {
+        showRoomError("joinRoomError", error);
+    }
+
+}
+
+
+function connectToRoom(code, host) {
+
+    if (activeRoomRef && activeRoomListener) {
+        activeRoomRef.off("value", activeRoomListener);
+    }
+    if (roomActionsRef && roomActionsListener) {
+        roomActionsRef.off("child_added", roomActionsListener);
+    }
+    activeRoomCode = code;
+    activeRoomRef = firebaseDb.ref(`rooms/${code}`);
+    isRoomHost = host;
+    roomActionQueue = Promise.resolve();
+    roomTeamIndex = null;
+    lastRoomCardIndex = null;
+    pendingRoomAction = false;
+
+    if (host) {
+        roomActionsRef = activeRoomRef.child("actions");
+        roomActionsListener = snapshot => {
+            roomActionQueue = roomActionQueue
+                .then(() => processRoomAction(snapshot.key, snapshot.val()))
+                .catch(error => showRoomError("lobbyError", error));
+        };
+        roomActionsRef.on("child_added", roomActionsListener, error => showRoomError("lobbyError", error));
+    }
+
+    document.getElementById("lobbyRoomCode").textContent = code;
+    activeRoomListener = snapshot => {
+        onlineRoomData = snapshot.val();
+        if (!onlineRoomData) {
+            showRoomError("lobbyError", new Error("Esta sala não existe mais."));
+            showScreen("lobby");
+            return;
+        }
+        isRoomHost = onlineRoomData.hostUid === playerUid;
+        roomTeamIndex = onlineRoomData.players?.[playerUid]?.teamIndex ?? null;
+        renderRoomPlayers(onlineRoomData.players || {});
+        document.getElementById("startRoomGameButton").style.display = isRoomHost ? "block" : "none";
+
+        if (onlineRoomData.status === "waiting") {
+            document.getElementById("lobbyStatus").textContent = isRoomHost
+                ? "Aguardando os jogadores entrarem."
+                : "Aguardando o anfitrião iniciar a partida...";
+            showScreen("lobby");
+            return;
+        }
+
+        if (onlineRoomData.status === "playing" && onlineRoomData.game) {
+            syncOnlineGame(onlineRoomData);
+        }
+    };
+    activeRoomRef.on("value", activeRoomListener, error => showRoomError("lobbyError", error));
+    showScreen("lobby");
+
+}
+
+
+function renderRoomPlayers(players) {
+
+    const list = document.getElementById("lobbyPlayers");
+    list.innerHTML = "";
+    Object.entries(players)
+        .sort(([, first], [, second]) => first.teamIndex - second.teamIndex)
+        .forEach(([uid, player]) => {
+        if (uid === playerUid) {
+            const input = document.createElement("input");
+            input.className = "team-name-input";
+            input.maxLength = 24;
+            input.value = player.name || "";
+            input.placeholder = `Nome do time ${player.teamIndex + 1}`;
+            input.setAttribute("aria-label", `Nome do time ${player.teamIndex + 1}`);
+            input.addEventListener("change", () => {
+                const name = input.value.trim().slice(0, 24);
+                if (name) activeRoomRef.child(`players/${playerUid}/name`).set(name);
+            });
+            list.appendChild(input);
+        } else {
+            const row = document.createElement("div");
+            row.className = "room-player";
+            row.textContent = `Time ${player.teamIndex + 1}: ${player.name || "Time"}`;
+            list.appendChild(row);
+        }
     });
-    document.querySelector("#reset").addEventListener("click", () => {
-      if (!confirm("Apagar todas as marcações?")) return;
-      state.marks = {};
-      save();
-      document.querySelectorAll(".mark").forEach(button => button.setAttribute("aria-pressed", "false"));
+
+}
+
+
+function startRoomGame() {
+
+    if (!isRoomHost || !activeRoomRef || !onlineRoomData) return;
+    const cardIndex = Math.floor(Math.random() * cards.length);
+    const config = onlineRoomData.config;
+    const gameTeams = config.teams.map(team => ({ ...team, score: 0 }));
+    Object.values(onlineRoomData.players || {}).forEach(player => {
+        if (Number.isInteger(player.teamIndex) && gameTeams[player.teamIndex]) {
+            gameTeams[player.teamIndex].name = player.name || gameTeams[player.teamIndex].name;
+        }
     });
-  </script>
+    const startAt = Date.now() + serverTimeOffset;
+    const gameState = {
+        phase: "playing",
+        teams: gameTeams,
+        selectedTime: config.selectedTime,
+        currentTeam: 0,
+        cardIndex,
+        usedCardIndexes: [cardIndex],
+        turnEndsAt: startAt + config.selectedTime * 1000,
+        roundMessage: ""
+    };
+
+    if (Number.isInteger(config.maxScore) && config.maxScore > 0) {
+        gameState.maxScore = config.maxScore;
+    }
+
+    activeRoomRef.update({
+        status: "playing",
+        game: gameState
+    }).catch(error => showRoomError("lobbyError", error));
+
+}
+
+
+function syncOnlineGame(room) {
+
+    const game = room.game;
+    onlineGameState = game;
+    teams = game.teams || [];
+    currentTeam = game.currentTeam || 0;
+    selectedTime = game.selectedTime || 60;
+    maxScore = game.maxScore || null;
+    usedCards = (game.usedCardIndexes || []).map(index => cards[index]).filter(Boolean);
+
+    if (game.phase === "finished") {
+        clearInterval(timerInterval);
+        pendingRoomAction = false;
+        renderFinalResults(game.winnerName);
+        showScreen("result");
+        return;
+    }
+
+    if (game.phase === "intermission") {
+        clearInterval(timerInterval);
+        pendingRoomAction = false;
+        const nextTeam = teams[game.nextTeam];
+        document.getElementById("intermissionMessage").textContent = "O tempo deste time acabou.";
+        document.getElementById("nextTeamName").textContent = nextTeam?.name || "Próximo time";
+        document.getElementById("nextTeamName").style.setProperty("--team-color", nextTeam?.color || "#38bdf8");
+        document.getElementById("nextTeamButton").style.display = isRoomHost ? "block" : "none";
+        document.getElementById("nextTeamButton").disabled = startingNextTeam;
+        document.getElementById("intermissionNote").textContent = isRoomHost
+            ? "Quando estiverem prontos, inicie o próximo time."
+            : "Aguardando o anfitrião iniciar o próximo time...";
+        showScreen("intermission");
+        return;
+    }
+
+    if (lastRoomCardIndex !== game.cardIndex) {
+        pendingRoomAction = false;
+        lastRoomCardIndex = game.cardIndex;
+    }
+
+    const card = cards[game.cardIndex];
+    if (card) {
+        document.getElementById("cardWord").textContent = card.word.toLocaleUpperCase("pt-BR");
+        const forbidden = document.getElementById("forbiddenWords");
+        forbidden.innerHTML = "";
+        card.forbidden.forEach(word => {
+            const span = document.createElement("span");
+            span.textContent = word.toLocaleUpperCase("pt-BR");
+            forbidden.appendChild(span);
+        });
+        document.getElementById("currentTeamName").textContent = teams[currentTeam]?.name || "Time";
+        document.querySelector(".turn-team").style.setProperty("--team-color", teams[currentTeam]?.color || "#38bdf8");
+    }
+
+    updateScoreboard();
+    const isCurrentTeamDevice = roomTeamIndex === currentTeam;
+    const controls = document.querySelectorAll(".game-buttons button");
+    document.querySelector(".game-buttons").style.display = isCurrentTeamDevice ? "flex" : "none";
+    controls.forEach(button => { button.disabled = pendingRoomAction; });
+
+    showScreen("game");
+    roomTimerStartedAt = game.turnEndsAt;
+    startTimer();
+
+}
+
+
+function submitRoomAction(type) {
+
+    if (!activeRoomRef || !onlineGameState || pendingRoomAction) return;
+    if (roomTeamIndex !== currentTeam || onlineGameState.phase !== "playing") return;
+
+    pendingRoomAction = true;
+    document.querySelectorAll(".game-buttons button").forEach(button => { button.disabled = true; });
+    activeRoomRef.child("actions").push({
+        uid: playerUid,
+        teamIndex: roomTeamIndex,
+        cardIndex: onlineGameState.cardIndex,
+        type
+    }).catch(error => {
+        pendingRoomAction = false;
+        document.querySelectorAll(".game-buttons button").forEach(button => { button.disabled = false; });
+        showRoomError("lobbyError", error);
+    });
+
+}
+
+
+function selectNextOnlineCard(usedIndexes, currentCardIndex) {
+
+    let nextUsedIndexes = [...usedIndexes];
+    let availableIndexes = cards.map((_, index) => index)
+        .filter(index => !nextUsedIndexes.includes(index));
+
+    if (!availableIndexes.length) {
+        nextUsedIndexes = [];
+        availableIndexes = cards.map((_, index) => index)
+            .filter(index => index !== currentCardIndex);
+    }
+
+    const cardIndex = availableIndexes[Math.floor(Math.random() * availableIndexes.length)];
+    return { cardIndex, usedCardIndexes: [...nextUsedIndexes, cardIndex] };
+
+}
+
+
+async function processRoomAction(actionId, action) {
+
+    if (!isRoomHost || !activeRoomRef || !action) return;
+
+    try {
+        const [gameSnapshot, playerSnapshot] = await Promise.all([
+            activeRoomRef.child("game").once("value"),
+            activeRoomRef.child(`players/${action.uid}`).once("value")
+        ]);
+        const game = gameSnapshot.val();
+        const player = playerSnapshot.val();
+        const serverNow = Date.now() + serverTimeOffset;
+
+        const actionIsValid = game && player && game.phase === "playing" &&
+            player.teamIndex === game.currentTeam && action.teamIndex === game.currentTeam &&
+            action.cardIndex === game.cardIndex && serverNow < game.turnEndsAt &&
+            (action.type === "correct" || action.type === "pass");
+
+        if (!actionIsValid) return;
+
+        const updatedTeams = game.teams.map(team => ({ ...team }));
+        if (action.type === "correct") updatedTeams[game.currentTeam].score++;
+
+        if (action.type === "correct" && Number.isInteger(game.maxScore) &&
+            updatedTeams[game.currentTeam].score >= game.maxScore) {
+            await activeRoomRef.child("game").update({
+                phase: "finished",
+                teams: updatedTeams,
+                winnerName: updatedTeams[game.currentTeam].name,
+                turnEndsAt: null
+            });
+            return;
+        }
+
+        const selection = selectNextOnlineCard(game.usedCardIndexes || [], game.cardIndex);
+        await activeRoomRef.child("game").update({
+            teams: updatedTeams,
+            cardIndex: selection.cardIndex,
+            usedCardIndexes: selection.usedCardIndexes
+        });
+    } catch (error) {
+        showRoomError("lobbyError", error);
+    } finally {
+        if (activeRoomRef) {
+            await activeRoomRef.child(`actions/${actionId}`).remove().catch(error => showRoomError("lobbyError", error));
+        }
+    }
+
+}
+
+
+function leaveRoom() {
+
+    if (activeRoomRef && activeRoomListener) activeRoomRef.off("value", activeRoomListener);
+    if (roomActionsRef && roomActionsListener) roomActionsRef.off("child_added", roomActionsListener);
+    activeRoomCode = null;
+    activeRoomRef = null;
+    activeRoomListener = null;
+    roomActionsRef = null;
+    roomActionsListener = null;
+    onlineRoomData = null;
+    onlineGameState = null;
+    isRoomHost = false;
+    roomTeamIndex = null;
+    showScreen("home");
+
+}
+/* ======================================
+   TIMES
+====================================== */
+
+function changeTeams(value) {
+
+    teamCount += value;
+
+    if (teamCount < 2)
+        teamCount = 2;
+
+    if (teamCount > 8)
+        teamCount = 8;
+
+    document.getElementById("teamCount").innerText =
+        teamCount;
+
+    renderTeamNameInputs();
+
+}
+
+
+function renderTeamNameInputs() {
+
+    const container = document.getElementById("teamNames");
+    const names = Array.from(container.querySelectorAll("input"))
+        .map(input => input.value);
+
+    container.innerHTML = "";
+
+    while (setupTeamColors.length < teamCount) {
+        const remainingColors = teamColorPalette.filter(color => !setupTeamColors.includes(color));
+        setupTeamColors.push(remainingColors[Math.floor(Math.random() * remainingColors.length)]);
+    }
+    setupTeamColors = setupTeamColors.slice(0, teamCount);
+
+    for (let i = 0; i < teamCount; i++) {
+        const row = document.createElement("div");
+        row.className = "team-name-row";
+
+        const preview = document.createElement("span");
+        preview.className = "team-color-preview";
+        preview.style.backgroundColor = setupTeamColors[i];
+        preview.setAttribute("role", "img");
+        preview.setAttribute("aria-label", `Cor do time ${i + 1}`);
+        preview.title = `Cor do time ${i + 1}`;
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "team-name-input";
+        input.maxLength = 30;
+        input.autocomplete = "off";
+        input.setAttribute("aria-label", `Nome do time ${i + 1} (opcional)`);
+        input.placeholder = `Time ${i + 1} (opcional)`;
+        input.value = names[i] || "";
+        row.append(preview, input);
+        container.appendChild(row);
+    }
+
+}
+
+
+/* ======================================
+   TEMPO
+====================================== */
+
+function getConfiguredDuration() {
+
+    const amount = Number(document.getElementById("durationAmount").value);
+    if (!Number.isFinite(amount) || amount <= 0) return null;
+    const multiplier = document.getElementById("durationUnit").value === "minutes" ? 60 : 1;
+    const duration = Math.ceil(amount * multiplier);
+    return Number.isSafeInteger(duration) && duration > 0 ? duration : null;
+
+}
+
+
+/* ======================================
+   INICIAR JOGO
+====================================== */
+
+function startGame() {
+
+    const duration = getConfiguredDuration();
+    if (!duration) {
+        document.getElementById("durationError").textContent = "Informe um tempo válido maior que zero.";
+        return;
+    }
+    selectedTime = duration;
+    document.getElementById("durationError").textContent = "";
+
+    teams = [];
+
+    const scoreInput = document.getElementById("maxScore");
+    const scoreLimit = Number(scoreInput.value);
+    maxScore = Number.isInteger(scoreLimit) && scoreLimit > 0 ? scoreLimit : null;
+
+    const teamColors = setupTeamColors.slice(0, teamCount);
+
+    for (let i = 0; i < teamCount; i++) {
+
+        teams.push({
+            name: document.querySelectorAll("#teamNames input")[i].value.trim() || "Time " + (i + 1),
+            color: teamColors[i],
+            score: 0
+        });
+
+    }
+
+    currentTeam = 0;
+    nextTeamIndex = null;
+    startingNextTeam = false;
+
+    usedCards = [];
+
+    showScreen("game");
+
+    updateScoreboard();
+
+    nextCard(true);
+
+}
+
+
+function startTimer() {
+
+    clearInterval(timerInterval);
+
+    if (activeRoomCode && onlineGameState) {
+        const updateOnlineTimer = () => {
+            timeRemaining = Math.max(0, Math.ceil((roomTimerStartedAt - (Date.now() + serverTimeOffset)) / 1000));
+            updateTimer();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                if (isRoomHost && !endingOnlineRound) timeUp();
+            }
+        };
+        updateOnlineTimer();
+        timerInterval = setInterval(updateOnlineTimer, 200);
+        return;
+    }
+
+    timeRemaining = selectedTime;
+    updateTimer();
+    timerInterval = setInterval(() => {
+        timeRemaining--;
+        updateTimer();
+        if (timeRemaining <= 0) {
+            clearInterval(timerInterval);
+            timeUp();
+        }
+    }, 1000);
+
+}
+
+
+function getRandomTeamColors(count) {
+
+    const colors = [...teamColorPalette];
+
+    for (let i = colors.length - 1; i > 0; i--) {
+        const randomIndex = Math.floor(Math.random() * (i + 1));
+        [colors[i], colors[randomIndex]] = [colors[randomIndex], colors[i]];
+    }
+
+    return colors.slice(0, count);
+
+}
+
+
+/* ======================================
+   SORTEAR CARTA
+====================================== */
+
+function nextCard(startTeamTimer = false) {
+
+    if (startTeamTimer) clearInterval(timerInterval);
+
+    let availableCards = cards.filter(card => !usedCards.includes(card));
+
+
+    /*
+       Quando todas as cartas já foram utilizadas,
+       recicla o baralho para permitir mais cartas na rodada.
+    */
+
+    if (availableCards.length === 0) {
+
+        usedCards = [];
+        availableCards = cards;
+
+    }
+
+
+    let index =
+        Math.floor(Math.random() * availableCards.length);
+
+    currentCard = availableCards[index];
+
+    usedCards.push(currentCard);
+    document.getElementById("cardWord")
+        .innerText = currentCard.word.toLocaleUpperCase("pt-BR");
+
+
+    const forbidden =
+        document.getElementById("forbiddenWords");
+
+    forbidden.innerHTML = "";
+
+
+    currentCard.forbidden.forEach(word => {
+
+        let span = document.createElement("span");
+
+        span.innerText = word.toLocaleUpperCase("pt-BR");
+
+        forbidden.appendChild(span);
+
+    });
+
+
+    document.getElementById("currentTeamName")
+        .innerText = teams[currentTeam].name;
+
+    document.querySelector(".turn-team")
+        .style.setProperty("--team-color", teams[currentTeam].color);
+
+
+    if (startTeamTimer) startTimer();
+
+}
+
+
+/* ======================================
+   TIMER
+====================================== */
+
+function updateTimer() {
+
+    const timer =
+        document.getElementById("timer");
+
+    timer.innerText =
+        timeRemaining;
+
+
+    timer.classList.remove(
+        "warning",
+        "danger"
+    );
+
+
+    if (timeRemaining <= 10) {
+
+        timer.classList.add("danger");
+
+    } else if (timeRemaining <= 20) {
+
+        timer.classList.add("warning");
+
+    }
+
+}
+
+
+/* ======================================
+   TEMPO ESGOTADO
+====================================== */
+
+function timeUp() {
+
+    if (activeRoomCode) {
+        if (!isRoomHost || endingOnlineRound || !onlineGameState) return;
+        endingOnlineRound = true;
+        const nextTeam = currentTeam + 1;
+        if (nextTeam >= teams.length) {
+            finishGame();
+            endingOnlineRound = false;
+            return;
+        }
+        activeRoomRef.child("game").update({
+            phase: "intermission",
+            nextTeam,
+            turnEndsAt: null
+        }).then(() => { endingOnlineRound = false; })
+          .catch(error => { endingOnlineRound = false; showRoomError("lobbyError", error); });
+        return;
+    }
+
+    playSound();
+    nextTeamIndex = currentTeam + 1;
+    if (nextTeamIndex >= teams.length) {
+        nextTeamIndex = null;
+        finishGame();
+        return;
+    }
+    clearInterval(timerInterval);
+    document.getElementById("intermissionMessage").textContent = `O tempo de ${teams[currentTeam].name} acabou.`;
+    document.getElementById("nextTeamName").textContent = teams[nextTeamIndex].name;
+    document.getElementById("nextTeamName").style.setProperty("--team-color", teams[nextTeamIndex].color);
+    document.getElementById("nextTeamButton").style.display = "block";
+    document.getElementById("intermissionNote").textContent = "Quando estiverem prontos, iniciem o próximo time.";
+    showScreen("intermission");
+
+}
+
+
+function startNextTeam() {
+
+    if (activeRoomCode) {
+        if (!isRoomHost || onlineGameState?.phase !== "intermission" || startingNextTeam) return;
+        const nextTeam = onlineGameState.nextTeam;
+        if (!Number.isInteger(nextTeam) || nextTeam >= teams.length) return;
+        const selection = selectNextOnlineCard(onlineGameState.usedCardIndexes || [], onlineGameState.cardIndex);
+        startingNextTeam = true;
+        document.getElementById("nextTeamButton").disabled = true;
+        activeRoomRef.child("game").update({
+            phase: "playing",
+            currentTeam: nextTeam,
+            nextTeam: null,
+            cardIndex: selection.cardIndex,
+            usedCardIndexes: selection.usedCardIndexes,
+            turnEndsAt: Date.now() + serverTimeOffset + selectedTime * 1000
+        }).then(() => { startingNextTeam = false; })
+          .catch(error => {
+              startingNextTeam = false;
+              document.getElementById("nextTeamButton").disabled = false;
+              showRoomError("lobbyError", error);
+          });
+        return;
+    }
+
+    if (!Number.isInteger(nextTeamIndex) || nextTeamIndex >= teams.length) return;
+    currentTeam = nextTeamIndex;
+    nextTeamIndex = null;
+    document.getElementById("nextTeamButton").disabled = false;
+    updateScoreboard();
+    showScreen("game");
+    nextCard(true);
+
+}
+
+
+/* ======================================
+   ACERTOU
+====================================== */
+
+function correctAnswer() {
+
+    if (activeRoomCode) {
+        submitRoomAction("correct");
+        return;
+    }
+
+    teams[currentTeam].score++;
+
+    if (maxScore !== null && teams[currentTeam].score >= maxScore) {
+        finishGame(teams[currentTeam].name);
+        return;
+    }
+
+    nextCard(false);
+
+}
+
+
+/* ======================================
+   PASSOU
+====================================== */
+
+function passCard() {
+
+    if (activeRoomCode) {
+        submitRoomAction("pass");
+        return;
+    }
+
+    nextCard(false);
+
+}
+
+
+/* ======================================
+   PLACAR
+====================================== */
+
+function updateScoreboard() {
+
+    const scoreboard =
+        document.getElementById("scoreboard");
+
+    scoreboard.innerHTML = "";
+
+
+    teams.forEach((team, index) => {
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "score-row";
+
+        row.style.borderLeft = `4px solid ${team.color}`;
+        row.style.paddingLeft = "10px";
+
+
+        if (index === currentTeam) {
+
+            row.classList.add("current");
+
+        }
+
+
+        const name = document.createElement("span");
+        name.textContent = team.name;
+        name.style.color = team.color;
+        const score = document.createElement("strong");
+        score.textContent = team.score;
+        row.append(name, score);
+
+
+        scoreboard.appendChild(row);
+
+    });
+
+}
+
+
+/* ======================================
+   MUTE
+====================================== */
+
+function toggleMute() {
+
+    muted = !muted;
+
+    document.getElementById("muteButton")
+        .innerText =
+        muted ? "🔇" : "🔊";
+
+}
+
+
+/* ======================================
+   SOM
+====================================== */
+
+function playSound() {
+
+    if (muted)
+        return;
+
+
+    /*
+       Utiliza a Web Audio API.
+       Não precisa de nenhum arquivo externo.
+    */
+
+    const AudioContext =
+        window.AudioContext ||
+        window.webkitAudioContext;
+
+    if (!AudioContext)
+        return;
+
+
+    const audio =
+        new AudioContext();
+
+
+    const oscillator =
+        audio.createOscillator();
+
+    const gain =
+        audio.createGain();
+
+
+    oscillator.connect(gain);
+
+    gain.connect(audio.destination);
+
+
+    oscillator.frequency.value = 700;
+
+    oscillator.type = "square";
+
+
+    gain.gain.setValueAtTime(
+        0.3,
+        audio.currentTime
+    );
+
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.01,
+        audio.currentTime + 0.5
+    );
+
+
+    oscillator.start();
+
+    oscillator.stop(
+        audio.currentTime + 0.5
+    );
+
+}
+
+
+/* ======================================
+   FINAL DO JOGO
+====================================== */
+
+function finishGame(winnerName = null) {
+
+    clearInterval(timerInterval);
+
+    if (activeRoomCode) {
+        if (!isRoomHost) return;
+        const winningTeam = winnerName || [...teams].sort((a, b) => b.score - a.score)[0]?.name;
+        activeRoomRef.child("game").update({
+            phase: "finished",
+            teams,
+            winnerName: winningTeam,
+            turnEndsAt: null
+        }).catch(error => showRoomError("lobbyError", error));
+        return;
+    }
+
+    showScreen("result");
+
+    renderFinalResults(winnerName);
+
+}
+
+
+function renderFinalResults(winnerName = null) {
+
+
+    teams.sort(
+        (a, b) => b.score - a.score
+    );
+
+
+    const winner =
+        document.getElementById("winner");
+
+
+    winner.innerText =
+        "🏆 " +
+        (winnerName || teams[0].name) +
+        " venceu!";
+
+
+    const finalScores =
+        document.getElementById("finalScores");
+
+
+    finalScores.innerHTML = "";
+
+
+    teams.forEach((team, index) => {
+
+        const row =
+            document.createElement("div");
+
+        row.className =
+            "final-score";
+
+        row.style.borderLeft = `4px solid ${team.color}`;
+
+
+        const name = document.createElement("span");
+        name.textContent = `${index + 1}º - ${team.name}`;
+        name.style.color = team.color;
+        const score = document.createElement("strong");
+        score.textContent = `${team.score} ponto(s)`;
+        row.append(name, score);
+
+
+        finalScores.appendChild(row);
+
+    });
+
+}
+
+</script>
+
 </body>
 </html>
