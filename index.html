@@ -340,16 +340,6 @@
             color: #9ca3af;
         }
 
-        .max-score-input {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid #374151;
-            border-radius: 10px;
-            background: #1f2937;
-            color: white;
-            font: inherit;
-        }
-
         /* TEMPO */
 
         .times {
@@ -681,25 +671,6 @@
         </div>
 
         <div id="teamNames" class="team-names"></div>
-
-    </div>
-
-
-    <!-- PONTUAÇÃO MÁXIMA -->
-
-    <div class="section">
-
-        <label class="section-title" for="maxScore">
-            PONTUAÇÃO MÁXIMA (OPCIONAL)
-        </label>
-
-        <input id="maxScore"
-               class="max-score-input"
-               type="number"
-               min="1"
-               step="1"
-               inputmode="numeric"
-               placeholder="Sem limite de pontos">
 
     </div>
 
@@ -1134,8 +1105,6 @@ let selectedTime = 60;
 let nextTeamIndex = null;
 let startingNextTeam = false;
 
-let maxScore = null;
-
 let currentTeam = 0;
 
 let teams = [];
@@ -1349,15 +1318,13 @@ async function createRoom() {
             color: setupTeamColors[0],
             score: 0
         }];
-        const scoreLimit = Number(document.getElementById("maxScore").value);
         const initialRoom = {
             hostUid,
             status: "waiting",
             createdAt: firebase.database.ServerValue.TIMESTAMP,
             config: {
                 teams: configuredTeams,
-                selectedTime,
-                maxScore: Number.isInteger(scoreLimit) && scoreLimit > 0 ? scoreLimit : null
+                selectedTime
             },
             teamAssignments: { "0": hostUid },
             game: null
@@ -1579,10 +1546,6 @@ function startRoomGame() {
         roundMessage: ""
     };
 
-    if (Number.isInteger(config.maxScore) && config.maxScore > 0) {
-        gameState.maxScore = config.maxScore;
-    }
-
     activeRoomRef.update({
         status: "playing",
         game: gameState
@@ -1598,7 +1561,6 @@ function syncOnlineGame(room) {
     teams = game.teams || [];
     currentTeam = game.currentTeam || 0;
     selectedTime = game.selectedTime || 60;
-    maxScore = game.maxScore || null;
     usedCards = (game.usedCardIndexes || []).map(index => cards[index]).filter(Boolean);
 
     if (game.phase === "finished") {
@@ -1718,17 +1680,6 @@ async function processRoomAction(actionId, action) {
 
         const updatedTeams = game.teams.map(team => ({ ...team }));
         if (action.type === "correct") updatedTeams[game.currentTeam].score++;
-
-        if (action.type === "correct" && Number.isInteger(game.maxScore) &&
-            updatedTeams[game.currentTeam].score >= game.maxScore) {
-            await activeRoomRef.child("game").update({
-                phase: "finished",
-                teams: updatedTeams,
-                winnerName: updatedTeams[game.currentTeam].name,
-                turnEndsAt: null
-            });
-            return;
-        }
 
         const selection = selectNextOnlineCard(game.usedCardIndexes || [], game.cardIndex);
         await activeRoomRef.child("game").update({
@@ -1857,10 +1808,6 @@ function startGame() {
     document.getElementById("durationError").textContent = "";
 
     teams = [];
-
-    const scoreInput = document.getElementById("maxScore");
-    const scoreLimit = Number(scoreInput.value);
-    maxScore = Number.isInteger(scoreLimit) && scoreLimit > 0 ? scoreLimit : null;
 
     const teamColors = setupTeamColors.slice(0, teamCount);
 
@@ -2120,11 +2067,6 @@ function correctAnswer() {
     }
 
     teams[currentTeam].score++;
-
-    if (maxScore !== null && teams[currentTeam].score >= maxScore) {
-        finishGame(teams[currentTeam].name);
-        return;
-    }
 
     nextCard(false);
 
