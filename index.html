@@ -287,6 +287,10 @@
             padding: 10px 15px;
         }
 
+        body.room-setup #teamControl {
+            display: none;
+        }
+
         .team-control button {
             width: 45px;
             height: 45px;
@@ -644,7 +648,7 @@
 
         <div class="config-heading">
             <img class="brand-logo brand-logo-compact" src="https://jcloreto35.github.io/NaoPodeWeb/logo-nao-pode.png" alt="">
-            <h2>Configurar partida</h2>
+            <h2 id="configTitle">Configurar partida</h2>
         </div>
 
         <div style="width:30px"></div>
@@ -655,11 +659,11 @@
 
     <div class="section">
 
-        <div class="section-title">
+        <div id="teamNamesTitle" class="section-title">
             TIMES
         </div>
 
-        <div class="team-control">
+        <div id="teamControl" class="team-control">
 
             <button onclick="changeTeams(-1)">
                 −
@@ -778,10 +782,10 @@
         <div style="width:30px"></div>
     </div>
 
-    <div class="room-info">Compartilhe este código com os outros jogadores</div>
+    <div class="room-info">Compartilhe este código com os outros times</div>
     <div id="lobbyRoomCode" class="room-code"></div>
     <button class="secondary-button" onclick="copyRoomCode()">COPIAR CÓDIGO</button>
-    <div class="section-title">TIMES NA SALA</div>
+    <div class="section-title" id="lobbyTeamsTitle">TIMES NA SALA</div>
     <div id="lobbyPlayers" class="room-players"></div>
     <div id="lobbyStatus" class="room-info">Aguardando o início da partida...</div>
     <div id="lobbyError" class="room-error"></div>
@@ -1142,6 +1146,7 @@ const teamColorPalette = [
 ];
 
 let setupTeamColors = getRandomTeamColors(teamCount);
+let setupTeamNames = [];
 
 let usedCards = [];
 
@@ -1204,6 +1209,9 @@ function showConfig() {
     document.getElementById("nextTeamButton").disabled = false;
     isCreatingRoom = false;
     document.body.classList.remove("room-setup");
+    document.getElementById("configTitle").textContent = "Configurar partida";
+    document.getElementById("teamNamesTitle").textContent = "TIMES";
+    renderTeamNameInputs(teamCount);
     document.getElementById("configStartButton").textContent = "COMEÇAR!";
     document.getElementById("roomSetupError").textContent = "";
     showScreen("config");
@@ -1215,6 +1223,9 @@ function configureRoom() {
 
     isCreatingRoom = true;
     document.body.classList.add("room-setup");
+    document.getElementById("configTitle").textContent = "Criar sala";
+    document.getElementById("teamNamesTitle").textContent = "NOME DO SEU TIME";
+    renderTeamNameInputs(1);
     document.getElementById("configStartButton").textContent = "CRIAR SALA";
     document.getElementById("roomSetupError").textContent = "";
     showScreen("config");
@@ -1294,7 +1305,7 @@ async function copyRoomCode() {
 
     try {
         await navigator.clipboard.writeText(activeRoomCode || "");
-        document.getElementById("lobbyStatus").textContent = "Código copiado. Compartilhe com os outros jogadores.";
+        document.getElementById("lobbyStatus").textContent = "Código copiado. Compartilhe com os outros times.";
     } catch {
         document.getElementById("lobbyStatus").textContent = "Selecione e copie o código da sala acima.";
     }
@@ -1325,13 +1336,19 @@ async function createRoom() {
     selectedTime = duration;
     document.getElementById("durationError").textContent = "";
 
+    const creatorTeamName = document.querySelector("#teamNames input")?.value.trim();
+    if (!creatorTeamName) {
+        errorElement.textContent = "Informe o nome do seu time para criar a sala.";
+        return;
+    }
+
     try {
         const hostUid = await getRoomUser();
-        const configuredTeams = Array.from(document.querySelectorAll("#teamNames input"), (input, index) => ({
-            name: input.value.trim() || `Time ${index + 1}`,
-            color: setupTeamColors[index],
+        const configuredTeams = [{
+            name: creatorTeamName,
+            color: setupTeamColors[0],
             score: 0
-        }));
+        }];
         const scoreLimit = Number(document.getElementById("maxScore").value);
         const initialRoom = {
             hostUid,
@@ -1368,7 +1385,7 @@ async function createRoom() {
         }
 
         await firebaseDb.ref(`rooms/${roomCode}/players/${hostUid}`).set({
-            name: configuredTeams[0].name,
+            name: creatorTeamName,
             teamIndex: 0
         });
         connectToRoom(roomCode, true);
@@ -1413,7 +1430,7 @@ async function submitJoinRoom() {
         let teamIndex = room.players?.[uid]?.teamIndex;
         if (teamIndex === undefined) {
             const assignments = room.teamAssignments || {};
-            for (let index = 0; index < room.config.teams.length; index++) {
+            for (let index = 0; index < 8; index++) {
                 if (assignments[index] && assignments[index] !== uid) continue;
                 const assignmentRef = roomRef.child(`teamAssignments/${index}`);
                 const result = await assignmentRef.transaction(current => current === null ? uid : undefined);
@@ -1482,8 +1499,10 @@ function connectToRoom(code, host) {
         document.getElementById("startRoomGameButton").style.display = isRoomHost ? "block" : "none";
 
         if (onlineRoomData.status === "waiting") {
+            const connectedTeams = Object.keys(onlineRoomData.players || {}).length;
+            document.getElementById("startRoomGameButton").disabled = connectedTeams < 2;
             document.getElementById("lobbyStatus").textContent = isRoomHost
-                ? "Aguardando os jogadores entrarem."
+                ? (connectedTeams < 2 ? "Aguardando pelo menos dois times entrarem." : "Times conectados. Inicie quando estiverem prontos.")
                 : "Aguardando o anfitrião iniciar a partida...";
             showScreen("lobby");
             return;
@@ -1502,6 +1521,8 @@ function connectToRoom(code, host) {
 function renderRoomPlayers(players) {
 
     const list = document.getElementById("lobbyPlayers");
+    const connectedTeams = Object.keys(players).length;
+    document.getElementById("lobbyTeamsTitle").textContent = `TIMES NA SALA (${connectedTeams}/8)`;
     list.innerHTML = "";
     Object.entries(players)
         .sort(([, first], [, second]) => first.teamIndex - second.teamIndex)
@@ -1532,14 +1553,20 @@ function renderRoomPlayers(players) {
 function startRoomGame() {
 
     if (!isRoomHost || !activeRoomRef || !onlineRoomData) return;
+    const roomPlayers = Object.values(onlineRoomData.players || {})
+        .sort((first, second) => first.teamIndex - second.teamIndex);
+    if (roomPlayers.length < 2) {
+        document.getElementById("lobbyStatus").textContent = "Aguardando pelo menos dois times entrarem na sala.";
+        return;
+    }
     const cardIndex = Math.floor(Math.random() * cards.length);
     const config = onlineRoomData.config;
-    const gameTeams = config.teams.map(team => ({ ...team, score: 0 }));
-    Object.values(onlineRoomData.players || {}).forEach(player => {
-        if (Number.isInteger(player.teamIndex) && gameTeams[player.teamIndex]) {
-            gameTeams[player.teamIndex].name = player.name || gameTeams[player.teamIndex].name;
-        }
-    });
+    const roomColors = getRandomTeamColors(roomPlayers.length);
+    const gameTeams = roomPlayers.map((player, index) => ({
+        name: player.name || `Time ${index + 1}`,
+        color: roomColors[index],
+        score: 0
+    }));
     const startAt = Date.now() + serverTimeOffset;
     const gameState = {
         phase: "playing",
@@ -1758,21 +1785,22 @@ function changeTeams(value) {
 }
 
 
-function renderTeamNameInputs() {
+function renderTeamNameInputs(inputCount = teamCount) {
 
     const container = document.getElementById("teamNames");
-    const names = Array.from(container.querySelectorAll("input"))
-        .map(input => input.value);
+    Array.from(container.querySelectorAll("input")).forEach((input, index) => {
+        setupTeamNames[index] = input.value;
+    });
 
     container.innerHTML = "";
 
-    while (setupTeamColors.length < teamCount) {
+    while (setupTeamColors.length < inputCount) {
         const remainingColors = teamColorPalette.filter(color => !setupTeamColors.includes(color));
         setupTeamColors.push(remainingColors[Math.floor(Math.random() * remainingColors.length)]);
     }
-    setupTeamColors = setupTeamColors.slice(0, teamCount);
+    setupTeamColors = setupTeamColors.slice(0, inputCount);
 
-    for (let i = 0; i < teamCount; i++) {
+    for (let i = 0; i < inputCount; i++) {
         const row = document.createElement("div");
         row.className = "team-name-row";
 
@@ -1788,9 +1816,10 @@ function renderTeamNameInputs() {
         input.className = "team-name-input";
         input.maxLength = 30;
         input.autocomplete = "off";
-        input.setAttribute("aria-label", `Nome do time ${i + 1} (opcional)`);
-        input.placeholder = `Time ${i + 1} (opcional)`;
-        input.value = names[i] || "";
+        input.setAttribute("aria-label", isCreatingRoom ? "Nome do seu time" : `Nome do time ${i + 1} (opcional)`);
+        input.placeholder = isCreatingRoom ? "Nome do seu time" : `Time ${i + 1} (opcional)`;
+        input.value = setupTeamNames[i] || "";
+        input.addEventListener("input", () => { setupTeamNames[i] = input.value; });
         row.append(preview, input);
         container.appendChild(row);
     }
