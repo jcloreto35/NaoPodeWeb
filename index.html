@@ -189,7 +189,8 @@
         }
 
         #configStartButton,
-        #startRoomGameButton {
+        #startRoomGameButton,
+        #joinRoomConnectButton {
             border: 1px solid rgba(255,255,255,.12);
             background: linear-gradient(180deg, #fb5555, #dc3030);
             box-shadow: 0 5px 0 #8f1d1d, 0 9px 16px rgba(0,0,0,.24);
@@ -197,7 +198,8 @@
         }
 
         #configStartButton:active,
-        #startRoomGameButton:active:not(:disabled) {
+        #startRoomGameButton:active:not(:disabled),
+        #joinRoomConnectButton:active {
             transform: translateY(3px);
             box-shadow: 0 2px 0 #8f1d1d, 0 4px 8px rgba(0,0,0,.2);
             filter: brightness(.97);
@@ -216,6 +218,12 @@
             width: 50px;
             height: 50px;
             flex-basis: 50px;
+        }
+
+        #joinRoomConnectButton .connect-room-icon {
+            width: 68px;
+            height: 68px;
+            flex-basis: 68px;
         }
 
         body.room-setup #configStartButton .config-start-icon {
@@ -776,6 +784,12 @@
                 margin-right: auto;
             }
 
+            #joinRoom .section {
+                width: min(100%, 720px);
+                margin-left: auto;
+                margin-right: auto;
+            }
+
             #game {
                 width: min(100%, 980px);
                 margin-left: auto;
@@ -959,7 +973,7 @@
     </div>
 
     <div id="joinRoomError" class="room-error"></div>
-    <button class="main-button" onclick="submitJoinRoom()">CONECTAR</button>
+    <button id="joinRoomConnectButton" class="main-button" onclick="submitJoinRoom()"><span class="icon-button-content"><img class="connect-room-icon" src="./menu-connect-room.png" alt=""><span>CONECTAR</span></span></button>
 </div>
 
 
