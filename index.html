@@ -167,6 +167,70 @@
             transform: scale(.97);
         }
 
+        .icon-button-content {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .icon-button-content img {
+            width: 58px;
+            height: 58px;
+            flex: 0 0 58px;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 1px rgba(0,0,0,.25));
+        }
+
+        #nextTeamButton .icon-button-content img {
+            width: 46px;
+            height: 46px;
+            flex-basis: 46px;
+        }
+
+        #configStartButton,
+        #startRoomGameButton {
+            border: 1px solid rgba(255,255,255,.12);
+            background: linear-gradient(180deg, #fb5555, #dc3030);
+            box-shadow: 0 5px 0 #8f1d1d, 0 9px 16px rgba(0,0,0,.24);
+            transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+        }
+
+        #configStartButton:active,
+        #startRoomGameButton:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #8f1d1d, 0 4px 8px rgba(0,0,0,.2);
+            filter: brightness(.97);
+        }
+
+        #startRoomGameButton:disabled {
+            opacity: .48;
+            cursor: not-allowed;
+            box-shadow: 0 2px 0 #641b1b;
+            filter: grayscale(.35);
+        }
+
+        #configStartButton .config-start-icon,
+        #configStartButton .config-create-icon,
+        #startRoomGameButton .room-start-icon {
+            width: 50px;
+            height: 50px;
+            flex-basis: 50px;
+        }
+
+        body.room-setup #configStartButton .config-start-icon {
+            display: none;
+        }
+
+        .config-create-icon,
+        body.room-setup #configStartButton .config-create-icon {
+            display: none;
+        }
+
+        body.room-setup #configStartButton .config-create-icon {
+            display: block;
+        }
+
         .secondary-button {
             width: 100%;
             max-width: 350px;
@@ -178,6 +242,28 @@
             color: white;
             font-size: 17px;
             font-weight: bold;
+        }
+
+        #home .main-button,
+        #home .secondary-button {
+            border: 1px solid rgba(255,255,255,.12);
+            box-shadow: 0 5px 0 rgba(0,0,0,.28), 0 9px 16px rgba(0,0,0,.24);
+            transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+        }
+
+        #home .main-button {
+            background: linear-gradient(180deg, #fb5555, #dc3030);
+        }
+
+        #home .secondary-button {
+            background: linear-gradient(180deg, #2b394d, #1f2937);
+        }
+
+        #home .main-button:active,
+        #home .secondary-button:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 rgba(0,0,0,.28), 0 4px 8px rgba(0,0,0,.2);
+            filter: brightness(.97);
         }
 
         .room-code {
@@ -732,15 +818,15 @@
     </div>
 
     <button class="main-button" onclick="showConfig()">
-        🎮 NOVA PARTIDA
+        <span class="icon-button-content"><img src="./menu-new-game.png" alt=""><span>NOVA PARTIDA</span></span>
     </button>
 
     <button class="secondary-button" onclick="configureRoom()">
-        🏠 CRIAR SALA
+        <span class="icon-button-content"><img src="./menu-create-room.png" alt=""><span>CRIAR SALA</span></span>
     </button>
 
     <button class="secondary-button" onclick="showJoinRoom()">
-        🔗 CONECTAR A UMA SALA
+        <span class="icon-button-content"><img src="./menu-connect-room.png" alt=""><span>CONECTAR A UMA SALA</span></span>
     </button>
 
 </div>
@@ -831,7 +917,7 @@
 
 
     <button id="configStartButton" class="main-button" onclick="startConfiguredGame()">
-        COMEÇAR!
+        <span class="icon-button-content"><img class="config-start-icon" src="./start-game.png" alt=""><img class="config-create-icon" src="./menu-create-room.png" alt=""><span id="configStartLabel">COMEÇAR!</span></span>
     </button>
 
     <div id="roomSetupError" class="room-error room-only"></div>
@@ -845,7 +931,7 @@
         <div class="room-info" id="intermissionMessage">Prepare-se para o próximo time.</div>
         <div class="intermission-team" id="nextTeamName"></div>
         <div class="intermission-note" id="intermissionNote">A partida continua quando o próximo time estiver pronto.</div>
-        <button id="nextTeamButton" class="main-button" onclick="startNextTeam()">INICIAR PRÓXIMO TIME</button>
+        <button id="nextTeamButton" class="main-button" onclick="startNextTeam()"><span class="icon-button-content"><img src="./menu-next-team.png" alt=""><span>INICIAR PRÓXIMO TIME</span></span></button>
     </div>
 </div>
 
@@ -895,7 +981,7 @@
     <div id="lobbyPlayers" class="room-players"></div>
     <div id="lobbyStatus" class="room-info">Aguardando o início da partida...</div>
     <div id="lobbyError" class="room-error"></div>
-    <button id="startRoomGameButton" class="main-button" onclick="startRoomGame()">INICIAR PARTIDA</button>
+    <button id="startRoomGameButton" class="main-button" onclick="startRoomGame()" disabled><span class="icon-button-content"><img class="room-start-icon" src="./start-game.png" alt=""><span>INICIAR PARTIDA</span></span></button>
 </div>
 
 
@@ -1323,7 +1409,7 @@ function showConfig() {
     document.getElementById("configTitle").textContent = "Configurar partida";
     document.getElementById("teamNamesTitle").textContent = "TIMES";
     renderTeamNameInputs(teamCount);
-    document.getElementById("configStartButton").textContent = "COMEÇAR!";
+    document.getElementById("configStartLabel").textContent = "COMEÇAR!";
     document.getElementById("roomSetupError").textContent = "";
     showScreen("config");
 
@@ -1337,7 +1423,7 @@ function configureRoom() {
     document.getElementById("configTitle").textContent = "Criar sala";
     document.getElementById("teamNamesTitle").textContent = "NOME DO SEU TIME";
     renderTeamNameInputs(1);
-    document.getElementById("configStartButton").textContent = "CRIAR SALA";
+    document.getElementById("configStartLabel").textContent = "CRIAR SALA";
     document.getElementById("roomSetupError").textContent = "";
     showScreen("config");
 
